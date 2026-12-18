@@ -53,4 +53,4 @@ Workers observability is enabled (`[observability]`). ERP → Settings shows int
 ## 10. Cloudflare Workers Builds (auto-deploy from GitHub)
 Build command: `npm run build` · Deploy command: `npm run cf:deploy` · Root: `/`.
 `cf:deploy` applies new D1 migrations (never resets data) and then deploys the Worker + website.
-Live URL: https://five-seasons.fiveseasons.workers.dev (website `/`, ERP `/admin`, staff `/staff`).
+Live URL: https://five-season.fiveseasons.workers.dev (website `/`, ERP `/admin`, staff `/staff`).

@@ -1,7 +1,7 @@
 # FIVE SEASONS — Cloudflare Workers configuration
 # Deploy:   npm run deploy            (production)   |   npm run deploy:staging
 # Database: npm run db:migrate:remote (applies worker/migrations in order; never resets data)
-name = "five-seasons"
+name = "five-season"
 main = "src/index.ts"
 compatibility_date = "2026-01-01"
 compatibility_flags = ["nodejs_compat"]
@@ -22,7 +22,7 @@ enabled = true
 [vars]
 ENVIRONMENT = "production"
 DEFAULT_TENANT_ID = "tnt_fiveseasons"
-PUBLIC_SITE_URL = "https://five-seasons.fiveseasons.workers.dev"
+PUBLIC_SITE_URL = "https://five-season.fiveseasons.workers.dev"
 
 [[d1_databases]]
 binding = "DB"
