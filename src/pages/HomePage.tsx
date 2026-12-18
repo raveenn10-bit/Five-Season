@@ -1,530 +1,489 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { motion, useMotionValue, useScroll, useSpring, useTransform, useInView, animate, type Variants } from 'framer-motion';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, ArrowUpRight, CalendarCheck, Clock, Crown, Gift, MapPin, MessageCircle, Phone, Scissors, ShieldCheck, Sparkles, Star, Zap } from 'lucide-react';
-import { erpApi } from '@/lib/api/client';
-import { useI18n } from '@/lib/i18n';
-import { MagneticButton } from '@/components/motion/MagneticButton';
-import { getSessionKey } from '@/lib/utils';
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import '@/styles/cinematic.css';
 
-gsap.registerPlugin(ScrollTrigger);
+const WA = 'https://wa.me/94758337924';
+const A = '/salon';
 
-const PALETTE = ['#6C5CE7', '#E8578A', '#0EA5A4', '#F59E0B', '#B8861B', '#3B82F6'];
-const CATEGORY_COLOR: Record<string, string> = { haircut: '#6C5CE7', grooming: '#0EA5A4', styling: '#E8578A', coloring: '#F59E0B', skincare: '#10B981', nails: '#3B82F6' };
-const todayColombo = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(Date.now());
-const fallbackImg = (e: React.SyntheticEvent<HTMLImageElement>) => {
-  const img = e.currentTarget;
-  if (!img.dataset.fallback) {
-    img.dataset.fallback = '1';
-    img.src = '/images/services/haircut/textured-low-fade-craft.webp';
-  }
-};
-const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NAV = [
+  ['home', 'Home'],
+  ['about', 'About'],
+  ['services', 'Services'],
+  ['gallery', 'Gallery'],
+  ['video-gallery', 'Videos'],
+  ['pricing', 'Pricing'],
+] as const;
 
-const wordVariants: Variants = {
-  hidden: { y: '110%', rotate: 6, opacity: 0 },
-  show: (i: number) => ({ y: '0%', rotate: 0, opacity: 1, transition: { delay: 0.35 + i * 0.09, duration: 0.9, ease: [0.22, 1, 0.36, 1] } }),
-};
+const SERVICES = [
+  { icon: '✂', name: 'Classic Haircut & Styling', text: 'Tailored consultation followed by a professional wash, custom cut, and styled with premium wax.', price: 'LKR 1,500+' },
+  { icon: '🧔', name: 'Premium Beard Sculpting', text: 'Detailed beard trimming, hot towel therapy, and line shaping finished with nourishing beard oils.', price: 'LKR 1,000+' },
+  { icon: '🎨', name: 'Modern Hair Coloring', text: 'From natural grey coverage to vibrant high-end highlights, tailored to match your personal vibe.', price: 'LKR 4,500+' },
+  { icon: '✨', name: 'Luxury Facial & Spa', text: 'Revitalizing skin facial utilizing organic scrubs, deep cleansing clay masks, and face massage.', price: 'LKR 3,500+' },
+  { icon: '💧', name: 'Keratin Smooth Treatment', text: 'Advanced hair treatment that eliminates frizz, adds deep gloss, and makes hair perfectly smooth.', price: 'LKR 7,500+' },
+  { icon: '👑', name: 'The Royal Groom Special', text: 'Complete premium bundle: Haircut, style, full beard sculpt, standard facial, and deep scalp massage.', price: 'LKR 8,000+' },
+];
 
-const SplitHeadline: React.FC<{ text: string; className?: string; gradientWords?: number[] }> = ({ text, className, gradientWords = [] }) => (
-  <h1 className={className} aria-label={text}>
-    {text.split(' ').map((w, i) => (
-      <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom" aria-hidden="true">
-        <motion.span custom={i} variants={wordVariants} initial="hidden" animate="show" className={`inline-block pr-[0.22em] ${gradientWords.includes(i) ? 'fs-rainbow-text' : ''}`}>
-          {w}
-        </motion.span>
-      </span>
-    ))}
-  </h1>
-);
+const GALLERY = ['Style Cut', 'Beard Sculpt', 'Color Treatment', 'Groom Style', 'Luxury Treatment', 'Hair Masterpiece', 'Sharp Fade', 'Spa Facial', 'Master Class', 'Signature Look'].map((t, i) => ({ t, src: `${A}/gallery/${i + 1}.jpg` }));
 
-/** Soft animated colour mesh behind the hero. */
-const ColorMesh: React.FC = () => (
-  <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-    {[
-      { c: '#6C5CE7', x: '8%', y: '12%', s: 520, d: 18 },
-      { c: '#E8578A', x: '62%', y: '4%', s: 460, d: 22 },
-      { c: '#0EA5A4', x: '70%', y: '58%', s: 420, d: 20 },
-      { c: '#F59E0B', x: '18%', y: '62%', s: 380, d: 24 },
-      { c: '#D4A017', x: '42%', y: '30%', s: 300, d: 16 },
-    ].map((b, i) => (
-      <motion.div
-        key={i}
-        className="absolute rounded-full opacity-[0.22] blur-[90px]"
-        style={{ left: b.x, top: b.y, width: b.s, height: b.s, background: b.c }}
-        animate={reduced() ? undefined : { x: [0, 60, -40, 0], y: [0, -50, 30, 0], scale: [1, 1.15, 0.95, 1] }}
-        transition={{ duration: b.d, repeat: Infinity, ease: 'easeInOut' }}
-      />
-    ))}
-    <div className="absolute inset-0 bg-[radial-gradient(rgba(23,21,31,0.06)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-  </div>
-);
+const VIDEOS = [
+  ['Session 01: Haircut Masterclass', 'Detailed scissor cuts and styling precision by Sachindra'],
+  ['Session 02: Beard Sculpting', 'Hot towel beard sculpting with premium lines and oils'],
+  ['Session 03: Style & Color', 'High-end hair coloring, toning, and dynamic treatment'],
+  ['Session 04: Premium Spa', 'Luxury facial cleansing, mint scrub, and scalp massage'],
+].map(([t, d], i) => ({ t, d, src: `${A}/video/session-${i + 1}.mp4`, poster: `${A}/video/session-${i + 1}.jpg` }));
 
-const ScissorDraw: React.FC = () => (
-  <motion.svg viewBox="0 0 120 120" className="h-full w-full" fill="none" aria-hidden="true">
-    {[
-      'M30 90 C 45 70, 60 55, 95 22',
-      'M30 30 C 45 50, 60 65, 95 98',
-    ].map((d, i) => (
-      <motion.path key={i} d={d} stroke="url(#fsGoldLine)" strokeWidth="2.2" strokeLinecap="round" initial={{ pathLength: 0 } as never} animate={{ pathLength: 1 } as never} transition={{ delay: 0.8 + i * 0.3, duration: 1.4, ease: 'easeInOut' }} />
-    ))}
-    {[[24, 96], [24, 24]].map(([cx, cy], i) => (
-      <motion.circle key={i} cx={cx} cy={cy} r="11" stroke="url(#fsGoldLine)" strokeWidth="2.2" initial={{ pathLength: 0, opacity: 0 } as never} animate={{ pathLength: 1, opacity: 1 } as never} transition={{ delay: 1.6 + i * 0.2, duration: 0.9 }} />
-    ))}
-    <defs>
-      <linearGradient id="fsGoldLine" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#6C5CE7" />
-        <stop offset="50%" stopColor="#D4A017" />
-        <stop offset="100%" stopColor="#E8578A" />
-      </linearGradient>
-    </defs>
-  </motion.svg>
-);
+const PACKAGES = [
+  { tag: 'Essential', name: 'Silver Package', price: '2,500', items: ['Standard Haircut', 'Classic Beard Trim', 'Hair Wash & Blow Dry', 'Premium Styling Wax', 'Hot Towel Therapy', 'Charcoal Face Mask'] },
+  { tag: 'Most Popular', name: 'Gold Premium', price: '5,000', featured: true, items: ['Premium Haircut & Style', 'Beard Shaping & Razoring', 'Hot Towel Shave Therapy', 'Relaxing Scalp Massage', 'Refreshing Mint Facial', 'Keratin Nourish Treatment'] },
+  { tag: 'Elite', name: 'Platinum Luxury', price: '9,500', items: ['Signature Haircut & Design', 'Hot Towel Sculpting & Shave', 'Luxury Charcoal Facial', 'Full Head Keratin Mask', 'Aromatherapy Scalp Massage', 'Anti-Frizz Gloss Therapy'] },
+];
 
-const CountTo: React.FC<{ to: number; suffix?: string }> = ({ to, suffix = '' }) => {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: '-60px' });
-  const [v, setV] = useState(0);
+const reveal = {
+  initial: { opacity: 0, y: 50, filter: 'blur(8px)' },
+  whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
+  viewport: { once: true, margin: '-60px' },
+  transition: { duration: 0.9, ease: [0.25, 1, 0.5, 1] },
+} as const;
+
+/* ---------------- Intro overlay with sound ---------------- */
+function Intro({ audio, onDone }: { audio: HTMLAudioElement; onDone: () => void }) {
+  const [leaving, setLeaving] = useState(false);
+  const done = useRef(false);
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    setLeaving(true);
+    const fade = window.setInterval(() => {
+      if (audio.volume > 0.05) audio.volume = Math.max(0, audio.volume - 0.04);
+      else { audio.pause(); window.clearInterval(fade); }
+    }, 50);
+    window.setTimeout(onDone, 1400);
+  };
   useEffect(() => {
-    if (!inView) return;
-    if (reduced()) return setV(to);
-    const c = animate(0, to, { duration: 1.6, ease: [0.22, 1, 0.36, 1], onUpdate: (x) => setV(Math.round(x)) });
-    return () => c.stop();
-  }, [inView, to]);
-  return <span ref={ref}>{v.toLocaleString()}{suffix}</span>;
-};
-
-/** 3D tilt card that follows the pointer. */
-const TiltCard: React.FC<{ children: React.ReactNode; className?: string; color: string }> = ({ children, className, color }) => {
-  const x = useMotionValue(0.5);
-  const y = useMotionValue(0.5);
-  const rx = useSpring(useTransform(y, [0, 1], [8, -8]), { stiffness: 200, damping: 18 });
-  const ry = useSpring(useTransform(x, [0, 1], [-10, 10]), { stiffness: 200, damping: 18 });
-  const glowX = useTransform(x, (v) => `${v * 100}%`);
-  const glowY = useTransform(y, (v) => `${v * 100}%`);
+    audio.volume = 0.5;
+    audio.currentTime = 0;
+    audio.play().catch(() => undefined);
+    const t = window.setTimeout(finish, 7000);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const title = 'FIVE SEASON SALON';
   return (
-    <motion.div
-      onPointerMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        x.set((e.clientX - r.left) / r.width);
-        y.set((e.clientY - r.top) / r.height);
-      }}
-      onPointerLeave={() => {
-        x.set(0.5);
-        y.set(0.5);
-      }}
-      style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }}
-      className={`group relative ${className ?? ''}`}
-    >
-      <motion.div className="pointer-events-none absolute inset-0 z-10 rounded-[28px] opacity-0 transition-opacity duration-300 group-hover:opacity-100" style={{ background: useTransform([glowX, glowY], ([gx, gy]) => `radial-gradient(400px circle at ${gx} ${gy}, ${color}33, transparent 60%)`) }} />
-      {children}
-    </motion.div>
-  );
-};
-
-const Reveal: React.FC<{ children: React.ReactNode; delay?: number; className?: string; y?: number }> = ({ children, delay = 0, className, y = 40 }) => (
-  <motion.div initial={{ opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.85, delay, ease: [0.22, 1, 0.36, 1] }} className={className}>
-    {children}
-  </motion.div>
-);
-
-export const HomePage: React.FC = () => {
-  const { t, lang } = useI18n();
-  const { data: services = [] } = useQuery({ queryKey: ['services'], queryFn: erpApi.getServices });
-  const { data: stylists = [] } = useQuery({ queryKey: ['stylists'], queryFn: erpApi.getStylists });
-  const { data: content } = useQuery({ queryKey: ['content'], queryFn: erpApi.getPublicContent });
-  const firstService = services.find((s) => s.slug === 'classic-haircut') ?? services[0];
-  const { data: avail } = useQuery({
-    queryKey: ['home-next-slot', firstService?.id],
-    queryFn: () => erpApi.getAvailability(todayColombo(), [firstService!.id], 'any', getSessionKey()),
-    enabled: Boolean(firstService),
-    refetchInterval: 60_000,
-  });
-  const nextSlot = avail?.slots.find((s) => s.status === 'available');
-
-  const heroRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const heroY = useTransform(scrollYProgress, [0, 1], [0, 160]);
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-  const crownRotate = useTransform(scrollYProgress, [0, 1], [0, 40]);
-
-  const galleryRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (reduced() || !galleryRef.current || !trackRef.current || window.innerWidth < 768) return;
-    const ctx = gsap.context(() => {
-      const track = trackRef.current!;
-      gsap.to(track, {
-        x: () => -(track.scrollWidth - window.innerWidth + 80),
-        ease: 'none',
-        scrollTrigger: { trigger: galleryRef.current, start: 'top top', end: () => `+=${track.scrollWidth}`, scrub: 0.8, pin: true, invalidateOnRefresh: true },
-      });
-    });
-    return () => ctx.revert();
-  }, [content]);
-
-  const stepsRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: stepsProgress } = useScroll({ target: stepsRef, offset: ['start 80%', 'end 60%'] });
-  const lineScale = useSpring(stepsProgress, { stiffness: 80, damping: 20 });
-
-  const contact = content?.verifiedContact;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS content is owner-editable JSON
-  const extra = (content ?? {}) as Record<string, any>;
-  const headline = content?.heroHeadline ? t(content.heroHeadline) : lang === 'si' ? 'කොණ්ඩා සහ රැවුල් ස්ටුඩියෝව' : 'Hair & Beard Studio';
-  const featured = useMemo(() => [...services].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 6), [services]);
-  const gallery = content?.gallery ?? [];
-  const founder = stylists.find((s) => s.isVerifiedFounder) ?? stylists[0];
-
-  return (
-    <div className="overflow-x-clip bg-white text-ink">
-      {/* ── HERO ─────────────────────────────────────────── */}
-      <section ref={heroRef} className="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16">
-        <ColorMesh />
-        <motion.div style={{ y: heroY, scale: heroScale, opacity: heroOpacity }} className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1.15fr_0.85fr] lg:px-10">
-          <div>
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-6 inline-flex items-center gap-2 rounded-full border border-black/5 bg-white/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-ivory-muted shadow-sm backdrop-blur">
-              <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" /></span>
-              {extra.heroKicker ?? 'Kuruduwatta · Akmeemana · Galle'}
-            </motion.div>
-            <SplitHeadline text={headline} gradientWords={[0, 2]} className="font-editorial text-[3.4rem] leading-[0.92] tracking-tight sm:text-7xl lg:text-[6.4rem]" />
-            <SplitHeadline text={lang === 'si' ? 'සෘතු වලින් ඔබ්බට.' : 'Beyond Seasons.'} className="font-editorial text-4xl italic leading-tight text-ivory-muted sm:text-5xl lg:text-6xl" />
-            <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1, duration: 0.8 }} className="mt-6 max-w-xl text-base leading-relaxed text-ivory-muted sm:text-lg">
-              {lang === 'si'
-                ? 'Sachindra Sathsara විසින් — නිරවද්‍ය fade, රැවුල් හැඩගැන්වීම සහ නවීන විලාසිතා. සජීවී ලබාගත හැකි වේලාවන් සමඟ තත්පර 60කින් වෙන්කරන්න.'
-                : 'Precision fades, sculpted beards and modern styling by Sachindra Sathsara. See live availability and lock your chair in under 60 seconds.'}
-            </motion.p>
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3, duration: 0.8 }} className="mt-9 flex flex-wrap items-center gap-4">
-              <Link to="/book">
-                <MagneticButton className="fs-rainbow-btn rounded-full px-8 py-4 text-xs font-bold uppercase tracking-[0.22em] text-white shadow-[0_18px_40px_-14px_rgba(108,92,231,0.7)]">
-                  <span>{lang === 'si' ? 'දැන් වෙන්කරන්න' : 'Book your chair'}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </MagneticButton>
-              </Link>
-              {contact && (
-                <a href={`https://wa.me/${contact.whatsappE164.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-6 py-4 text-xs font-bold uppercase tracking-[0.2em] text-ink shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 hover:text-emerald-600">
-                  <MessageCircle className="h-4 w-4" /> WhatsApp
-                </a>
-              )}
-            </motion.div>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }} className="mt-10 flex flex-wrap gap-6 text-sm text-ivory-muted">
-              <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-lagoon" /> Instant confirmation</span>
-              <span className="flex items-center gap-2"><Zap className="h-4 w-4 text-sunset" /> SMS reminders</span>
-              <span className="flex items-center gap-2"><Gift className="h-4 w-4 text-rose-fs" /> Loyalty points</span>
-            </motion.div>
-          </div>
-
-          <div className="relative mx-auto aspect-square w-full max-w-[440px]">
-            <motion.div style={{ rotate: crownRotate }} className="absolute inset-0 rounded-full border border-dashed border-black/10" />
-            <motion.div className="absolute inset-6 rounded-full" style={{ background: 'conic-gradient(from 0deg, #6C5CE7, #E8578A, #F59E0B, #0EA5A4, #6C5CE7)' }} animate={reduced() ? undefined : { rotate: 360 }} transition={{ duration: 18, repeat: Infinity, ease: 'linear' }} />
-            <div className="absolute inset-[30px] rounded-full bg-white" />
-            <motion.img
-              src="/images/brand/logo-five-season.webp"
-              alt="Salon FiveSeason by Sachindra Sathsara"
-              className="absolute inset-[54px] h-[calc(100%-108px)] w-[calc(100%-108px)] rounded-full object-cover shadow-2xl"
-              initial={{ scale: 0.6, opacity: 0, rotate: -20 }}
-              animate={{ scale: 1, opacity: 1, rotate: 0 }}
-              transition={{ delay: 0.4, duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-            />
-            <div className="absolute -left-6 top-6 h-24 w-24 sm:-left-10"><ScissorDraw /></div>
-            <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.4 }} className="absolute -right-2 top-10 rounded-2xl border border-black/5 bg-white/90 p-3.5 shadow-xl backdrop-blur sm:-right-8">
-              <motion.div animate={reduced() ? undefined : { y: [0, -6, 0] }} transition={{ duration: 4, repeat: Infinity }}>
-                <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-lagoon"><Clock className="h-3 w-3" /> Next free today</p>
-                <p className="mt-1 font-editorial text-2xl">{nextSlot ? nextSlot.startTime : avail ? 'Fully booked' : '—'}</p>
-              </motion.div>
-            </motion.div>
-            <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.6 }} className="absolute -left-2 bottom-8 rounded-2xl border border-black/5 bg-white/90 p-3.5 shadow-xl backdrop-blur sm:-left-10">
-              <motion.div animate={reduced() ? undefined : { y: [0, 6, 0] }} transition={{ duration: 5, repeat: Infinity }} className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-iris to-rose-fs text-white"><Scissors className="h-5 w-5" /></span>
-                <span><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-iris">Signature</p><p className="text-sm font-semibold">Textured Low Fade</p></span>
-              </motion.div>
-            </motion.div>
-          </div>
-        </motion.div>
-        <motion.div className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 text-[10px] uppercase tracking-[0.3em] text-taupe" animate={{ y: [0, 8, 0] }} transition={{ duration: 2, repeat: Infinity }}>Scroll</motion.div>
-      </section>
-
-      {/* ── MARQUEE ───────────────────────────────────────── */}
-      <section className="relative border-y border-black/5 bg-gradient-to-r from-[#f5f3ff] via-[#fff1f6] to-[#ecfeff] py-5" aria-label="Services">
-        <div className="fs-marquee flex w-max gap-10 whitespace-nowrap">
-          {[...Array(2)].flatMap((_, k) =>
-            ['Textured Low Fade', 'Skin Fade', 'Beard Architecture', 'Hot Towel Shave', 'Hair Colour', 'Kids Cuts', 'Facial Ritual', 'Pedicure', 'Styling'].map((n, i) => (
-              <span key={`${k}-${i}`} className="flex items-center gap-10 font-editorial text-2xl italic sm:text-3xl">
-                {n}
-                <span className="h-2.5 w-2.5 rotate-45 rounded-[2px]" style={{ background: PALETTE[i % PALETTE.length] }} />
-              </span>
-            ))
-          )}
-        </div>
-      </section>
-
-      {/* ── SIGNATURE ─────────────────────────────────────── */}
-      <section className="mx-auto grid max-w-7xl items-center gap-14 px-6 py-24 lg:grid-cols-2 lg:px-10 lg:py-32">
-        <Reveal className="relative">
-          <motion.div initial={{ clipPath: 'inset(100% 0% 0% 0% round 32px)' }} whileInView={{ clipPath: 'inset(0% 0% 0% 0% round 32px)' }} viewport={{ once: true }} transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden rounded-[32px] shadow-2xl">
-            <motion.img initial={{ scale: 1.25 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }} src={(content?.gallery?.[6]?.imageUrl) ?? "/images/services/haircut/textured-low-fade-craft.webp"} alt="Sharp fade haircut at Five Seasons" onError={fallbackImg} className="aspect-[4/5] w-full object-cover" loading="lazy" />
-          </motion.div>
-          <div className="absolute -bottom-6 -right-4 rounded-2xl bg-white p-5 shadow-2xl sm:-right-8">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-sunset">From</p>
-            <p className="font-editorial text-3xl">{services.find((s) => s.slug === 'textured-low-fade')?.priceLabel ?? 'Rs. —'}</p>
-          </div>
-        </Reveal>
-        <div>
-          <Reveal><p className="text-xs font-bold uppercase tracking-[0.3em] text-iris">The signature</p></Reveal>
-          <Reveal delay={0.1}><h2 className="mt-4 font-editorial text-5xl leading-[1] sm:text-6xl">Clean low fade.<br /><span className="fs-rainbow-text">Natural texture.</span><br />Sharp finish.</h2></Reveal>
-          <Reveal delay={0.2}><p className="mt-6 max-w-lg text-lg leading-relaxed text-ivory-muted">Our most-requested cut: a seamless low taper, scissor-worked texture on top and razor-clean detailing — finished with a hot towel.</p></Reveal>
-          <Reveal delay={0.3}>
-            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-              {['Head-shape consultation', 'Precision clipper fade', 'Scissor texturising', 'Hot towel & styling'].map((x, i) => (
-                <li key={x} className="flex items-center gap-3 rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl text-sm font-bold text-white" style={{ background: PALETTE[i] }}>{i + 1}</span>
-                  <span className="text-sm font-semibold">{x}</span>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-          <Reveal delay={0.4}><Link to="/book" className="group mt-10 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.2em] text-iris">Reserve this cut <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" /></Link></Reveal>
-        </div>
-      </section>
-
-      {/* ── SERVICES ──────────────────────────────────────── */}
-      <section className="relative bg-obsidian-soft py-24 lg:py-32">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <Reveal><p className="text-xs font-bold uppercase tracking-[0.3em] text-rose-fs">Services & prices</p></Reveal>
-              <Reveal delay={0.1}><h2 className="mt-3 font-editorial text-5xl sm:text-6xl">Choose your ritual</h2></Reveal>
-            </div>
-            <Reveal delay={0.2}><Link to="/services" className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-6 py-3 text-xs font-bold uppercase tracking-[0.2em] shadow-sm hover:border-iris hover:text-iris">All services <ArrowRight className="h-4 w-4" /></Link></Reveal>
-          </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((s, i) => {
-              const color = CATEGORY_COLOR[s.category] ?? PALETTE[i % PALETTE.length];
-              return (
-                <Reveal key={s.id} delay={(i % 3) * 0.1}>
-                  <TiltCard color={color}>
-                    <Link to={`/services/${s.slug}`} className="block overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-[0_20px_50px_-30px_rgba(23,21,31,0.35)]">
-                      <div className="relative aspect-[4/3] overflow-hidden">
-                        <img src={s.imageUrl} alt={t(s.name)} loading="lazy" onError={fallbackImg} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                        <span className="absolute left-4 top-4 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white shadow" style={{ background: color }}>{s.category}</span>
-                      </div>
-                      <div className="p-6" style={{ transform: 'translateZ(30px)' }}>
-                        <h3 className="font-editorial text-2xl">{t(s.name)}</h3>
-                        <p className="mt-2 line-clamp-2 text-sm text-ivory-muted">{t(s.shortDescription)}</p>
-                        <div className="mt-5 flex items-center justify-between">
-                          <span className="text-lg font-bold" style={{ color }}>{s.priceLabel}</span>
-                          <span className="flex items-center gap-1 text-xs text-taupe"><Clock className="h-3.5 w-3.5" />{s.baseDurationMinutes} min</span>
-                        </div>
-                      </div>
-                    </Link>
-                  </TiltCard>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── HOW IT WORKS ──────────────────────────────────── */}
-      <section ref={stepsRef} className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
-        <Reveal><p className="text-center text-xs font-bold uppercase tracking-[0.3em] text-lagoon">Booking in 60 seconds</p></Reveal>
-        <Reveal delay={0.1}><h2 className="mt-3 text-center font-editorial text-5xl sm:text-6xl">Your chair, guaranteed</h2></Reveal>
-        <div className="relative mt-16 grid gap-10 md:grid-cols-4">
-          <div className="absolute left-0 right-0 top-8 hidden h-1 rounded-full bg-black/5 md:block" />
-          <motion.div style={{ scaleX: lineScale }} className="absolute left-0 right-0 top-8 hidden h-1 origin-left rounded-full bg-gradient-to-r from-iris via-rose-fs to-sunset md:block" />
-          {[
-            { icon: Sparkles, title: 'Pick a service', text: 'Every price and duration is live from the salon system.' },
-            { icon: Crown, title: 'Choose your stylist', text: 'Or let us assign the first free expert.' },
-            { icon: CalendarCheck, title: 'Hold a time', text: 'Your slot is locked for 5 minutes — no double booking, ever.' },
-            { icon: MessageCircle, title: 'Get the SMS', text: 'Instant confirmation plus reminders 24h and 1h before.' },
-          ].map((s, i) => (
-            <Reveal key={s.title} delay={i * 0.15} className="relative text-center">
-              <motion.div whileHover={{ rotate: 8, scale: 1.08 }} className="relative z-10 mx-auto grid h-16 w-16 place-items-center rounded-2xl text-white shadow-lg" style={{ background: PALETTE[i] }}>
-                <s.icon className="h-7 w-7" />
-              </motion.div>
-              <h3 className="mt-6 font-editorial text-2xl">{s.title}</h3>
-              <p className="mx-auto mt-2 max-w-[220px] text-sm text-ivory-muted">{s.text}</p>
-            </Reveal>
+    <div className={`cin-intro ${leaving ? 'is-leaving' : ''}`} onClick={() => { audio.play().catch(() => undefined); finish(); }}>
+      <div className="cin-intro-bars" />
+      <div className="cin-intro-rays" />
+      <div className="cin-intro-content">
+        <h1 className="cin-intro-title">
+          {title.split('').map((c, i) => (
+            <span key={i} style={{ animationDelay: `${0.35 + i * 0.07}s` }}>{c === ' ' ? '\u00a0' : c}</span>
           ))}
-        </div>
-      </section>
-
-      {/* ── STATS ─────────────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="grid overflow-hidden rounded-[32px] bg-ink text-white sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            ...((extra.stats ?? []) as Array<{ value: number; suffix: string; label: string }>).map((st) => ({ v: st.value, s: st.suffix, l: st.label })),
-            { v: services.length, s: '+', l: 'Services on the menu' },
-            { v: 60, s: 's', l: 'To book online' },
-          ].slice(0, 4).map((x, i) => ({ ...x, c: ['#A29BFE', '#FF8FB4', '#5EEAD4', '#FCD34D'][i] })).map((x, i) => (
-            <div key={x.l} className="relative border-white/10 p-8 sm:border-r last:border-r-0">
-              <div className="absolute inset-x-8 top-0 h-1 rounded-b-full" style={{ background: x.c }} />
-              <p className="font-editorial text-6xl" style={{ color: x.c }}><CountTo to={x.v} suffix={x.s} /></p>
-              <p className="mt-2 text-sm text-white/70">{x.l}</p>
-              {i === 0 && <span className="sr-only">services</span>}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── FOUNDER ───────────────────────────────────────── */}
-      {founder && (
-        <section className="mx-auto grid max-w-7xl items-center gap-14 px-6 py-24 lg:grid-cols-[0.9fr_1.1fr] lg:px-10 lg:py-32">
-          <Reveal className="relative order-2 lg:order-1">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-sunset">Meet the founder</p>
-            <h2 className="mt-4 font-editorial text-5xl sm:text-6xl">{founder.name}</h2>
-            <p className="mt-2 text-sm font-semibold uppercase tracking-[0.2em] text-iris">{t(founder.role)}</p>
-            <p className="mt-6 text-lg leading-relaxed text-ivory-muted">{t(founder.bio)}</p>
-            <div className="mt-8 flex flex-wrap gap-2">
-              {founder.specialties.map((s, i) => <span key={s} className="rounded-full px-4 py-2 text-xs font-semibold text-white" style={{ background: PALETTE[i % PALETTE.length] }}>{s}</span>)}
-            </div>
-            <Link to={`/team/${founder.slug}`} className="mt-10 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.2em] text-ink hover:text-iris">Book with {founder.name.split(' ')[0]} <ArrowRight className="h-4 w-4" /></Link>
-          </Reveal>
-          <Reveal className="relative order-1 lg:order-2">
-            <div className="absolute -inset-4 rounded-[40px] bg-gradient-to-br from-iris via-rose-fs to-sunset opacity-80 blur-2xl" />
-            <img src={founder.avatarUrl} alt={founder.name} loading="lazy" className="relative aspect-[4/5] w-full rounded-[32px] object-cover shadow-2xl" />
-          </Reveal>
-        </section>
-      )}
-
-      {/* ── GALLERY (pinned horizontal scroll) ────────────── */}
-      {gallery.length > 0 && (
-        <section ref={galleryRef} className="relative overflow-hidden bg-gradient-to-b from-[#faf7ff] to-white py-20">
-          <div className="mx-auto mb-10 max-w-7xl px-6 lg:px-10">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-iris">Gallery</p>
-            <h2 className="mt-3 font-editorial text-5xl sm:text-6xl">The craft, up close</h2>
-          </div>
-          <div ref={trackRef} className="flex gap-6 overflow-x-auto px-6 pb-4 md:overflow-visible lg:px-10 no-scrollbar">
-            {gallery.map((g, i) => (
-              <figure key={g.id} className="group relative h-[58vh] min-h-[340px] w-[78vw] shrink-0 overflow-hidden rounded-[28px] shadow-xl sm:w-[46vw] lg:w-[32vw]">
-                <img src={g.imageUrl} alt={g.title} loading="lazy" onError={fallbackImg} className="h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-110" />
-                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-6 text-white">
-                  <span className="mb-2 inline-block h-1 w-10 rounded-full" style={{ background: PALETTE[i % PALETTE.length] }} />
-                  <p className="font-editorial text-2xl">{g.title}</p>
-                </figcaption>
-              </figure>
-            ))}
-            <Link to="/gallery" className="grid h-[58vh] min-h-[340px] w-[60vw] shrink-0 place-items-center rounded-[28px] border-2 border-dashed border-iris/30 text-center sm:w-[30vw] lg:w-[22vw]">
-              <span className="font-editorial text-3xl text-iris">See the full gallery <ArrowRight className="mx-auto mt-3 h-6 w-6" /></span>
-            </Link>
-          </div>
-        </section>
-      )}
-
-      {/* ── WHY US ────────────────────────────────────────── */}
-      {extra.whyChoose && (
-        <section className="mx-auto max-w-7xl px-6 pt-24 lg:px-10">
-          <div className="grid gap-6 md:grid-cols-3">
-            {(extra.whyChoose as Array<{ title: string; text: string }>).map((w, i) => (
-              <Reveal key={w.title} delay={i * 0.12}>
-                <motion.div whileHover={{ y: -8 }} className="relative h-full overflow-hidden rounded-[28px] border border-black/5 bg-white p-8 shadow-[0_20px_50px_-30px_rgba(23,21,31,0.35)]">
-                  <span className="absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-15" style={{ background: PALETTE[i] }} />
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl text-white" style={{ background: PALETTE[i] }}>{[<ShieldCheck key="a" className="h-6 w-6" />, <Crown key="b" className="h-6 w-6" />, <Sparkles key="c" className="h-6 w-6" />][i % 3]}</span>
-                  <h3 className="mt-5 font-editorial text-2xl">{w.title}</h3>
-                  <p className="mt-2 text-sm text-ivory-muted">{w.text}</p>
-                </motion.div>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ── PACKAGES ──────────────────────────────────────── */}
-      {extra.packages && (
-        <section className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
-          <Reveal><p className="text-center text-xs font-bold uppercase tracking-[0.3em] text-sunset">Pricing packages</p></Reveal>
-          <Reveal delay={0.1}><h2 className="mt-3 text-center font-editorial text-5xl sm:text-6xl">Pick your package</h2></Reveal>
-          <div className="mt-14 grid items-stretch gap-6 lg:grid-cols-3">
-            {(extra.packages as Array<{ id: string; name: string; badge: string; price: number; items: string[] }>).map((p, i) => {
-              const hot = i === 1;
-              return (
-                <Reveal key={p.id} delay={i * 0.12}>
-                  <motion.div whileHover={{ y: -10, rotate: hot ? 0 : i === 0 ? -1 : 1 }} className={`relative flex h-full flex-col overflow-hidden rounded-[32px] p-8 ${hot ? 'bg-gradient-to-br from-iris via-[#a855f7] to-rose-fs text-white shadow-[0_40px_80px_-30px_rgba(108,92,231,0.8)] lg:-mt-6' : 'border border-black/5 bg-white shadow-[0_20px_50px_-30px_rgba(23,21,31,0.35)]'}`}>
-                    {hot && <motion.span className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-sunset/40 blur-2xl" animate={reduced() ? undefined : { scale: [1, 1.25, 1] }} transition={{ duration: 6, repeat: Infinity }} />}
-                    <span className={`relative w-fit rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] ${hot ? 'bg-white/20' : 'bg-black/5'}`} style={hot ? undefined : { color: PALETTE[i + 2] }}>{p.badge}</span>
-                    <h3 className="relative mt-5 font-editorial text-3xl">{p.name}</h3>
-                    <p className="relative mt-3 text-4xl font-extrabold">Rs. {p.price.toLocaleString()}</p>
-                    <ul className="relative mt-6 flex-1 space-y-2.5 text-sm">
-                      {p.items.map((it) => <li key={it} className="flex items-start gap-2.5"><span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${hot ? 'bg-white' : ''}`} style={hot ? undefined : { background: PALETTE[i + 2] }} />{it}</li>)}
-                    </ul>
-                    <Link to={`/book?service=${p.id}`} className={`relative mt-8 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs font-bold uppercase tracking-[0.2em] transition hover:-translate-y-0.5 ${hot ? 'bg-white text-iris' : 'fs-rainbow-btn text-white'}`}>Choose {p.name.split(' ')[0]} <ArrowRight className="h-4 w-4" /></Link>
-                  </motion.div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* ── STUDIO SESSIONS (videos) ───────────────────────── */}
-      {extra.videos && (
-        <section className="bg-ink py-24 text-white lg:py-28">
-          <div className="mx-auto max-w-7xl px-6 lg:px-10">
-            <Reveal><p className="text-xs font-bold uppercase tracking-[0.3em] text-[#5EEAD4]">Studio sessions</p></Reveal>
-            <Reveal delay={0.1}><h2 className="mt-3 font-editorial text-5xl sm:text-6xl">Watch the craft</h2></Reveal>
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {(extra.videos as Array<{ id: string; title: string; url: string }>).map((v, i) => (
-                <Reveal key={v.id} delay={i * 0.1}>
-                  <motion.figure whileHover={{ scale: 1.03 }} className="group relative aspect-[9/14] overflow-hidden rounded-[26px] bg-white/5">
-                    <video src={v.url} muted loop playsInline preload="metadata" className="h-full w-full object-cover" onMouseEnter={(e) => void e.currentTarget.play().catch(() => undefined)} onMouseLeave={(e) => e.currentTarget.pause()} onTouchStart={(e) => void e.currentTarget.play().catch(() => undefined)} aria-label={v.title} />
-                    <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-5">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.25em]" style={{ color: ['#A29BFE', '#FF8FB4', '#5EEAD4', '#FCD34D'][i % 4] }}>Session 0{i + 1}</p>
-                      <p className="font-editorial text-xl">{v.title}</p>
-                    </figcaption>
-                  </motion.figure>
-                </Reveal>
-              ))}
-            </div>
-            <p className="mt-6 text-xs text-white/50">Hover or tap a session to play the preview.</p>
-          </div>
-        </section>
-      )}
-
-      {/* ── LOYALTY ───────────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-6 py-24 lg:px-10">
-        <Reveal>
-          <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-br from-iris via-[#a855f7] to-rose-fs p-10 text-white shadow-2xl sm:p-14">
-            <motion.div className="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-sunset/40 blur-3xl" animate={reduced() ? undefined : { scale: [1, 1.2, 1] }} transition={{ duration: 8, repeat: Infinity }} />
-            <div className="relative grid items-center gap-10 lg:grid-cols-2">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.3em] text-white/80">Five Seasons Rewards</p>
-                <h2 className="mt-3 font-editorial text-5xl leading-tight sm:text-6xl">Every visit earns.</h2>
-                <p className="mt-4 max-w-md text-white/85">Earn 1 point for every Rs. 10 you spend and redeem at the counter — 10 points = Rs. 1. Check your balance anytime with your mobile number.</p>
-                <Link to="/loyalty" className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-iris shadow-lg transition hover:-translate-y-0.5">Check my points <ArrowRight className="h-4 w-4" /></Link>
-              </div>
-              <motion.div whileHover={{ rotateY: 12, rotateX: -6 }} style={{ transformPerspective: 900 }} className="mx-auto w-full max-w-sm rounded-3xl border border-white/30 bg-white/15 p-7 backdrop-blur-xl">
-                <div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-[0.25em]">Champagne tier</span><Crown className="h-6 w-6 text-sunset" /></div>
-                <p className="mt-10 font-editorial text-5xl">4,500 <span className="text-lg">pts</span></p>
-                <p className="text-sm text-white/80">Example · worth Rs. 450</p>
-                <div className="mt-6 h-2 overflow-hidden rounded-full bg-white/20"><motion.div className="h-full rounded-full bg-gradient-to-r from-sunset to-white" initial={{ width: 0 }} whileInView={{ width: '62%' }} viewport={{ once: true }} transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }} /></div>
-              </motion.div>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* ── VISIT ─────────────────────────────────────────── */}
-      <section className="mx-auto grid max-w-7xl gap-8 px-6 pb-28 lg:grid-cols-[0.9fr_1.1fr] lg:px-10">
-        <Reveal className="rounded-[32px] border border-black/5 bg-obsidian-soft p-8 sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-lagoon">Visit us</p>
-          <h2 className="mt-3 font-editorial text-5xl">Find the studio</h2>
-          <ul className="mt-8 space-y-5 text-sm">
-            <li className="flex gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-lagoon/10 text-lagoon"><MapPin className="h-5 w-5" /></span><span><b className="block">Address</b>{contact?.addressLine ?? 'Kuruduwatta, Akmeemana, Galle 80000'}</span></li>
-            <li className="flex gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-iris/10 text-iris"><Phone className="h-5 w-5" /></span><span><b className="block">Call</b><a href="tel:0758337924" className="hover:text-iris">{contact?.phoneDisplay ?? '075 833 7924'}</a></span></li>
-            <li className="flex gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sunset/10 text-sunset"><Clock className="h-5 w-5" /></span><span><b className="block">Hours</b>{content?.openingHoursNote ?? 'Open daily'}</span></li>
-            <li className="flex gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-rose-fs/10 text-rose-fs"><Star className="h-5 w-5" /></span><span><b className="block">Reviews</b>Rated by our clients on Facebook</span></li>
-          </ul>
-          <Link to="/book" className="fs-rainbow-btn mt-10 inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-white">Book now <ArrowRight className="h-4 w-4" /></Link>
-        </Reveal>
-        <Reveal delay={0.15} className="min-h-[380px] overflow-hidden rounded-[32px] border border-black/5 shadow-xl">
-          <iframe title="Five Seasons on Google Maps" src={`https://www.google.com/maps?q=${encodeURIComponent(contact?.googleMapsQuery ?? 'Kuruduwatta, Akmeemana, Galle 80000, Sri Lanka')}&output=embed`} className="h-full min-h-[380px] w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-        </Reveal>
-      </section>
+        </h1>
+        <div className="cin-intro-line" />
+        <p className="cin-intro-sub">BY SACHINDRA</p>
+        <p className="cin-intro-skip">Tap anywhere to enter</p>
+      </div>
     </div>
   );
-};
+}
+
+/* ---------------- Count-up ---------------- */
+function Count({ to, suffix }: { to: number; suffix: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const step = (t: number) => {
+        const p = Math.min(1, (t - t0) / 1800);
+        setV(to * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [to]);
+  return <span ref={ref}>{to % 1 ? v.toFixed(1) : Math.round(v)}{suffix}</span>;
+}
+
+/* ---------------- Tilt card ---------------- */
+function Tilt({ children, className }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const move = (e: React.PointerEvent) => {
+    const el = ref.current;
+    if (!el || e.pointerType !== 'mouse') return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `perspective(900px) rotateX(${-y * 8}deg) rotateY(${x * 10}deg) translateY(-8px)`;
+    el.style.setProperty('--mx', `${(x + 0.5) * 100}%`);
+    el.style.setProperty('--my', `${(y + 0.5) * 100}%`);
+  };
+  const leave = () => { if (ref.current) ref.current.style.transform = ''; };
+  return <div ref={ref} className={className} onPointerMove={move} onPointerLeave={leave}>{children}</div>;
+}
+
+/* ---------------- Video card (hover to play) ---------------- */
+function VideoCard({ v }: { v: (typeof VIDEOS)[number] }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const play = () => ref.current?.play().catch(() => undefined);
+  const stop = () => { const el = ref.current; if (el) { el.pause(); } };
+  return (
+    <div className="cin-video-card" onMouseEnter={play} onMouseLeave={stop} onTouchStart={play}>
+      <video ref={ref} src={v.src} poster={v.poster} muted loop playsInline preload="none" />
+      <div className="cin-video-shade" />
+      <span className="cin-play">▶</span>
+      <div className="cin-video-info">
+        <h4>{v.t}</h4>
+        <p>{v.d}</p>
+      </div>
+    </div>
+  );
+}
+
+export function HomePage() {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  if (!audioRef.current && typeof Audio !== 'undefined') {
+    audioRef.current = new Audio(`${A}/intro.mp3`);
+    audioRef.current.preload = 'auto';
+  }
+  const [intro, setIntro] = useState(() => {
+    try { return sessionStorage.getItem('fs_intro_seen') !== '1'; } catch { return true; }
+  });
+  const entered = !intro;
+  const [soundOn, setSoundOn] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState('home');
+  const [menu, setMenu] = useState(false);
+  const [lightbox, setLightbox] = useState<number | null>(null);
+
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroP } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const vidScale = useTransform(heroP, [0, 1], [1.05, 1.35]);
+  const heroY = useTransform(heroP, [0, 1], [0, 220]);
+  const heroFade = useTransform(heroP, [0, 0.8], [1, 0]);
+  const bars = useTransform(heroP, [0, 1], ['0vh', '9vh']);
+
+  useEffect(() => {
+    document.body.style.overflow = intro ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [intro]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 50);
+      let cur = 'home';
+      for (const [id] of NAV) {
+        const el = document.getElementById(id);
+        if (el && window.scrollY >= el.offsetTop - 140) cur = id;
+      }
+      setActive(cur);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (lightbox === null) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightbox(null);
+      if (e.key === 'ArrowRight') setLightbox((i) => (i! + 1) % GALLERY.length);
+      if (e.key === 'ArrowLeft') setLightbox((i) => (i! - 1 + GALLERY.length) % GALLERY.length);
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [lightbox]);
+
+  const toggleSound = () => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (soundOn) { a.pause(); setSoundOn(false); }
+    else { a.volume = 0.45; a.loop = true; a.currentTime = 0; a.play().then(() => setSoundOn(true)).catch(() => undefined); }
+  };
+
+  const go = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    setMenu(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <div className="cin-root">
+      {intro && audioRef.current && (
+        <Intro audio={audioRef.current} onDone={() => { try { sessionStorage.setItem('fs_intro_seen', '1'); } catch { /* ignore */ } setIntro(false); }} />
+      )}
+      <motion.div className="cin-progress" style={{ scaleX: progress }} />
+      <div className="cin-grain" aria-hidden />
+
+      {/* Navbar */}
+      <header className={`cin-nav ${scrolled ? 'is-scrolled' : ''}`}>
+        <div className="cin-nav-inner">
+          <a href="#home" onClick={go('home')} className="cin-logo">
+            <img src={`${A}/logo.png`} alt="" />
+            <span>
+              <b>FiveSeason SALON</b>
+              <small>By Sachindra</small>
+            </span>
+          </a>
+          <nav className={`cin-menu ${menu ? 'is-open' : ''}`}>
+            {NAV.map(([id, label]) => (
+              <a key={id} href={`#${id}`} onClick={go(id)} className={active === id ? 'is-active' : ''}>{label}</a>
+            ))}
+            <Link to="/account" className="cin-menu-link" onClick={() => setMenu(false)}>My Account</Link>
+            <Link to="/book" className="cin-btn cin-btn-gold cin-btn-sm" onClick={() => setMenu(false)}>Book Online</Link>
+          </nav>
+          <button className={`cin-burger ${menu ? 'is-open' : ''}`} aria-label="Toggle menu" onClick={() => setMenu((m) => !m)}>
+            <span /><span /><span />
+          </button>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section id="home" ref={heroRef} className="cin-hero">
+        <motion.video className="cin-hero-video" style={{ scale: vidScale }} src={`${A}/video/hero.mp4`} poster={`${A}/hero-poster.jpg`} autoPlay muted loop playsInline />
+        <div className="cin-hero-overlay" />
+        <div className="cin-hero-glow" />
+        <motion.div className="cin-letterbox top" style={{ height: bars }} />
+        <motion.div className="cin-letterbox bottom" style={{ height: bars }} />
+        <motion.div className="cin-hero-content" style={{ y: heroY, opacity: heroFade }}>
+          <motion.p className="cin-eyebrow" initial={{ opacity: 0, letterSpacing: '1em' }} animate={entered ? { opacity: 1, letterSpacing: '0.45em' } : {}} transition={{ delay: 0.2, duration: 1.6 }}>
+            Kuruduwatta · Akmeemana · Galle
+          </motion.p>
+          <h1 className="cin-hero-title">
+            {['FRESH CUTS', 'FRESH VIBES'].map((line, li) => (
+              <span key={line} className="cin-line">
+                <motion.span
+                  className={li ? 'cin-gold-text' : ''}
+                  initial={{ y: '110%', rotate: 4 }}
+                  animate={entered ? { y: '0%', rotate: 0 } : {}}
+                  transition={{ delay: 0.35 + li * 0.18, duration: 1.2, ease: [0.25, 1, 0.5, 1] }}
+                >
+                  {line}
+                </motion.span>
+              </span>
+            ))}
+          </h1>
+          <motion.p className="cin-hero-sub" initial={{ opacity: 0, y: 20 }} animate={entered ? { opacity: 1, y: 0 } : {}} transition={{ delay: 0.9, duration: 1 }}>
+            Experience Galle's ultimate grooming destination for a bold and premium look.
+          </motion.p>
+          <motion.div className="cin-hero-actions" initial={{ opacity: 0, y: 20 }} animate={entered ? { opacity: 1, y: 0 } : {}} transition={{ delay: 1.1, duration: 1 }}>
+            <Link to="/book" className="cin-btn cin-btn-gold">Book Now</Link>
+            <a href={WA} target="_blank" rel="noopener noreferrer" className="cin-btn cin-btn-ghost">WhatsApp</a>
+            <a href="#services" onClick={go('services')} className="cin-btn cin-btn-ghost">Our Services</a>
+          </motion.div>
+        </motion.div>
+        <a href="#about" onClick={go('about')} className="cin-scroll-cue" aria-label="Scroll down"><span /></a>
+      </section>
+
+      {/* Overlapping info bar */}
+      <div className="cin-infobar-wrap">
+        <motion.div className="cin-infobar" {...reveal}>
+          <div className="cin-stats">
+            <div><b><Count to={1.5} suffix="K+" /></b><small>Followers</small></div>
+            <i />
+            <div><b><Count to={10} suffix="+" /></b><small>Expert Stylists</small></div>
+            <i />
+            <div><b><Count to={100} suffix="%" /></b><small>Satisfaction</small></div>
+          </div>
+          <div className="cin-info-cards">
+            <div className="cin-info-card"><span>🕘</span><div><h4>Open Hours</h4><p>Mon – Sun: 9:00 AM – 8:00 PM</p></div></div>
+            <a className="cin-info-card" href="https://maps.google.com/?q=Kuruduwatta,+Akmeemana,+Galle" target="_blank" rel="noopener noreferrer"><span>📍</span><div><h4>Location</h4><p>Kuruduwatta, Akmeemana, Galle</p></div></a>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* About 1 */}
+      <section id="about" className="cin-section cin-light">
+        <div className="cin-container cin-about">
+          <motion.div className="cin-about-media" initial={{ clipPath: 'inset(0 100% 0 0)' }} whileInView={{ clipPath: 'inset(0 0% 0 0)' }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 1.4, ease: [0.77, 0, 0.18, 1] }}>
+            <img src={`${A}/cover.jpg`} alt="FiveSeason Salon studio" loading="lazy" />
+            <div className="cin-about-badge"><b>2+</b><span>Years of<br />Mastery</span></div>
+          </motion.div>
+          <motion.div {...reveal}>
+            <p className="cin-kicker">Premium Hair &amp; Beard Studio</p>
+            <h2 className="cin-h2">Redefining Your <span className="cin-gold-text">Personal Style</span></h2>
+            <p className="cin-p">At FiveSeason SALON By Sachindra, we believe that grooming is an art form. Located in the beautiful area of Kuruduwatta, Akmeemana, Galle, our salon stands as a premier destination for individuals looking to elevate their aesthetics.</p>
+            <p className="cin-p">Our team of experienced and highly trained stylists combines modern techniques with top-tier premium products to ensure you walk out feeling confident, refreshed, and looking your absolute best.</p>
+            <div className="cin-row">
+              <Link to="/about" className="cin-btn cin-btn-dark">Read More</Link>
+              <Link to="/book" className="cin-btn cin-btn-gold">Book a Chair</Link>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* About 2 */}
+      <section className="cin-section cin-grey">
+        <div className="cin-container">
+          <motion.div className="cin-head" {...reveal}>
+            <p className="cin-kicker">The FiveSeason Standard</p>
+            <h2 className="cin-h2">Why Choose Our Studio</h2>
+            <p className="cin-p cin-center">We offer unparalleled service tailored to your exact requests. From detailed beard sculpting to the perfect fade, we have you covered with modern comforts.</p>
+          </motion.div>
+          <div className="cin-why">
+            {[
+              ['🏅', 'Highly Certified Stylists', 'Every stylist on our team goes through rigorous training and certifications.'],
+              ['🛋', 'Luxury & Comfort', 'Relax in an upscale, air-conditioned studio with comfortable seating and complimentary coffee.'],
+              ['💎', 'Premium Quality Products', 'We use exclusively high-end salon products to protect and style your hair and skin.'],
+            ].map(([ic, h, p], i) => (
+              <motion.div key={h} className="cin-why-card" {...reveal} transition={{ ...reveal.transition, delay: i * 0.12 }}>
+                <span className="cin-why-icon">{ic}</span>
+                <h3>{h}</h3>
+                <p>{p}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Services */}
+      <section id="services" className="cin-section cin-light">
+        <div className="cin-container">
+          <motion.div className="cin-head" {...reveal}>
+            <p className="cin-kicker">Our Expertise</p>
+            <h2 className="cin-h2">Premium Salon Services</h2>
+          </motion.div>
+          <div className="cin-services">
+            {SERVICES.map((s, i) => (
+              <motion.div key={s.name} {...reveal} transition={{ ...reveal.transition, delay: (i % 3) * 0.12 }}>
+                <Tilt className="cin-service">
+                  <span className="cin-service-num">0{i + 1}</span>
+                  <span className="cin-service-icon">{s.icon}</span>
+                  <h3>{s.name}</h3>
+                  <p>{s.text}</p>
+                  <div className="cin-service-foot">
+                    <b>{s.price}</b>
+                    <Link to="/book">Book →</Link>
+                  </div>
+                </Tilt>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Gallery */}
+      <section id="gallery" className="cin-section cin-dark cin-pad-x0">
+        <motion.div className="cin-head cin-container" {...reveal}>
+          <p className="cin-kicker">Style Showcase</p>
+          <h2 className="cin-h2 cin-white">Studio Gallery</h2>
+        </motion.div>
+        <div className="cin-track-mask">
+          <div className="cin-track">
+            {[...GALLERY, ...GALLERY].map((g, i) => (
+              <button key={i} className="cin-gallery-card" onClick={() => setLightbox(i % GALLERY.length)} aria-label={`Open ${g.t}`}>
+                <img src={g.src} alt={g.t} loading="lazy" />
+                <span>{g.t}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="cin-hint">Hover or touch to pause · Tap to view</p>
+      </section>
+
+      {/* Videos */}
+      <section id="video-gallery" className="cin-section cin-grey cin-pad-x0">
+        <motion.div className="cin-head cin-container" {...reveal}>
+          <p className="cin-kicker">Cinematic Experience</p>
+          <h2 className="cin-h2">Studio Sessions</h2>
+        </motion.div>
+        <div className="cin-track-mask">
+          <div className="cin-track cin-track-video">
+            {[...VIDEOS, ...VIDEOS].map((v, i) => <VideoCard key={i} v={v} />)}
+          </div>
+        </div>
+        <p className="cin-hint cin-hint-dark">Hover or touch to pause &amp; play previews</p>
+      </section>
+
+      {/* Pricing */}
+      <section id="pricing" className="cin-section cin-light">
+        <div className="cin-container">
+          <motion.div className="cin-head" {...reveal}>
+            <p className="cin-kicker">Exclusive Bundles</p>
+            <h2 className="cin-h2">Pricing Packages</h2>
+          </motion.div>
+          <div className="cin-pricing">
+            {PACKAGES.map((p, i) => (
+              <motion.div key={p.name} className={`cin-price ${p.featured ? 'is-featured' : ''}`} {...reveal} transition={{ ...reveal.transition, delay: i * 0.12 }}>
+                <span className="cin-price-tag">{p.tag}</span>
+                <h3>{p.name}</h3>
+                <div className="cin-price-amt"><small>LKR</small>{p.price}</div>
+                <ul>{p.items.map((it) => <li key={it}>{it}</li>)}</ul>
+                <Link to="/book" className={`cin-btn ${p.featured ? 'cin-btn-gold' : 'cin-btn-dark'} cin-btn-block`}>Choose {p.name.split(' ')[0]}</Link>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="cin-cta">
+        <img src={`${A}/gallery/7.jpg`} alt="" aria-hidden loading="lazy" />
+        <div className="cin-cta-inner">
+          <motion.h2 className="cin-h2 cin-white" {...reveal}>Your Next Look <span className="cin-gold-text">Starts Here</span></motion.h2>
+          <motion.p className="cin-p cin-white-soft" {...reveal}>Pick your service, stylist and time in seconds. Instant confirmation by SMS.</motion.p>
+          <motion.div className="cin-row cin-row-center" {...reveal}>
+            <Link to="/book" className="cin-btn cin-btn-gold">Book Online</Link>
+            <a href={WA} target="_blank" rel="noopener noreferrer" className="cin-btn cin-btn-ghost">Book via WhatsApp</a>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="cin-footer">
+        <div className="cin-container cin-footer-grid">
+          <div>
+            <div className="cin-logo cin-logo-footer"><img src={`${A}/logo.png`} alt="" /><span><b>FiveSeason SALON</b><small>By Sachindra</small></span></div>
+            <p>A premium unisex hair &amp; beard studio combining mastery, clean aesthetics, and high-end styling to redefine your personality.</p>
+          </div>
+          <div>
+            <h4>Quick Links</h4>
+            {NAV.slice(0, 4).map(([id, l]) => <a key={id} href={`#${id}`} onClick={go(id)}>{l}</a>)}
+            <a href="#pricing" onClick={go('pricing')}>Pricing</a>
+          </div>
+          <div>
+            <h4>Find Us</h4>
+            <p>Kuruduwatta, Akmeemana, Galle, Sri Lanka, 80000</p>
+            <a href="tel:+94758337924">+94 75 833 7924</a>
+            <a href="mailto:sachindra12sathsara@gmail.com">sachindra12sathsara@gmail.com</a>
+          </div>
+          <div>
+            <h4>Your Account</h4>
+            <Link to="/book">Book an appointment</Link>
+            <Link to="/booking/manage">Manage booking</Link>
+            <Link to="/loyalty">Loyalty rewards</Link>
+            <Link to="/account">My account</Link>
+          </div>
+        </div>
+        <div className="cin-footer-bottom">© {new Date().getFullYear()} FiveSeason SALON By Sachindra. All Rights Reserved. · Designed with Passion.</div>
+      </footer>
+
+      {/* Floating controls */}
+      <button className={`cin-sound ${soundOn ? 'is-on' : ''}`} onClick={toggleSound} aria-label={soundOn ? 'Mute sound' : 'Play sound'}>
+        <span /><span /><span /><span />
+      </button>
+      <a className="cin-wa" href={WA} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
+        <svg viewBox="0 0 32 32" width="30" height="30" fill="currentColor"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.3c-2.1 0-4.1-.6-5.8-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4a10.4 10.4 0 0 1-1.7-5.6C5.2 9.9 10 5.2 16 5.2s10.8 4.7 10.8 10.6S22 26.3 16 26.3zm5.9-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.8.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.2 1.4 3.4 2.4 3.6 5.8 5c2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.5s.3-1.3.2-1.5-.3-.2-.6-.4z" /></svg>
+      </a>
+
+      {lightbox !== null && (
+        <div className="cin-lightbox" onClick={() => setLightbox(null)}>
+          <button className="cin-lb-nav left" onClick={(e) => { e.stopPropagation(); setLightbox((lightbox - 1 + GALLERY.length) % GALLERY.length); }} aria-label="Previous">‹</button>
+          <motion.img key={lightbox} src={GALLERY[lightbox].src} alt={GALLERY[lightbox].t} initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4 }} onClick={(e) => e.stopPropagation()} />
+          <button className="cin-lb-nav right" onClick={(e) => { e.stopPropagation(); setLightbox((lightbox + 1) % GALLERY.length); }} aria-label="Next">›</button>
+          <p>{GALLERY[lightbox].t}</p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default HomePage;

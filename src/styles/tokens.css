@@ -1,15 +1,15 @@
 :root {
-  --fs-obsidian: #ffffff;
-  --fs-obsidian-soft: #faf7f2;
-  --fs-obsidian-elevated: #f3eee6;
-  --fs-champagne: #946b12;
-  --fs-champagne-light: #b8861b;
-  --fs-ivory: #17151f;
-  --fs-ivory-muted: #4b4658;
+  --fs-obsidian: #111111;
+  --fs-obsidian-soft: #1a1a1a;
+  --fs-obsidian-elevated: #222222;
+  --fs-champagne: #d4af37;
+  --fs-champagne-light: #f3cf5a;
+  --fs-ivory: #f4f1ea;
+  --fs-ivory-muted: #b9b3a7;
   --fs-botanical: #33483d;
-  --fs-taupe: #6b6478;
-  --fs-hairline: rgba(184, 134, 27, 0.22);
-  --fs-hairline-ivory: rgba(23, 21, 31, 0.1);
+  --fs-taupe: #8c867b;
+  --fs-hairline: rgba(212, 175, 55, 0.25);
+  --fs-hairline-ivory: rgba(244, 241, 234, 0.1);
   --fs-iris: #6c5ce7;
   --fs-rose: #e8578a;
   --fs-lagoon: #0ea5a4;

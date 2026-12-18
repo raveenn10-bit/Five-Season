@@ -5,20 +5,20 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Light luxury theme: "obsidian" = page surfaces, "ivory" = ink (names kept for compatibility).
+        // Dark cinematic gold theme (original FiveSeason look): "obsidian" = page surfaces, "ivory" = ink (names kept for compatibility).
         obsidian: {
-          DEFAULT: '#FFFFFF',
-          soft: '#FAF7F2',
-          elevated: '#F3EEE6',
+          DEFAULT: '#111111',
+          soft: '#1A1A1A',
+          elevated: '#222222',
         },
         champagne: {
-          DEFAULT: '#946B12',
-          light: '#B8861B',
-          dark: '#6F500D',
+          DEFAULT: '#D4AF37',
+          light: '#F3CF5A',
+          dark: '#A8892A',
         },
         ivory: {
-          DEFAULT: '#17151F',
-          muted: '#4B4658',
+          DEFAULT: '#F4F1EA',
+          muted: '#B9B3A7',
         },
         ink: '#17151F',
         rose: { fs: '#E8578A' },
@@ -35,8 +35,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        editorial: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-        sans: ['"Manrope"', '"Noto Sans Sinhala"', 'system-ui', 'sans-serif'],
+        editorial: ['"Montserrat"', 'system-ui', 'sans-serif'],
+        display: ['"Montserrat"', 'system-ui', 'sans-serif'],
+        sans: ['"Outfit"', '"Manrope"', '"Noto Sans Sinhala"', 'system-ui', 'sans-serif'],
         sinhala: ['"Noto Sans Sinhala"', '"Manrope"', 'sans-serif'],
       },
       letterSpacing: {

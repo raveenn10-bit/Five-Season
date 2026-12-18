@@ -31,7 +31,7 @@ const cats = [
 ] as const;
 for (const [id, slug, en, si, s] of cats) ins('service_categories', { id, tenant_id: T, slug, name_en: en, name_si: si, sort_order: s });
 
-const OLD = 'https://fiveseasonsalon.netlify.app/Assests';
+const OLD = '/salon';
 // Real menu & prices from the salon's existing website (fiveseasonsalon.netlify.app) — "from" prices.
 const extra = [
   { id: 'svc_classic_haircut', slug: 'classic-haircut', category: 'haircut', en: 'Classic Haircut & Styling', si: 'සම්භාව්‍ය කොණ්ඩා කැපීම සහ විලාසිතා', short: 'Precision cut, wash-free finish and styling.', shortSi: 'නිරවද්‍ය කැපීම සහ විලාසිතා.', price: 1500, dur: 45, img: `${OLD}/gallery/1.jpg`, sort: 1 },
@@ -80,8 +80,8 @@ ins('commission_rules', { id: 'crl_colour_20', tenant_id: T, item_type: 'service
 const galleryTitles = ['Style Cut', 'Beard Sculpt', 'Color Treatment', 'Groom Style', 'Luxury Treatment', 'Hair Masterpiece', 'Sharp Fade', 'Spa Facial', 'Master Class'];
 const galleryCats = ['haircut', 'styling', 'coloring', 'styling', 'skincare', 'haircut', 'haircut', 'skincare', 'haircut'];
 const content = { ...VERIFIED_BUSINESS_CONTENT,
-  heroVideo: `${OLD}/fiveseason.mp4`,
-  heroPoster: `${OLD}/coverpage.jpg`,
+  heroVideo: `${OLD}/video/hero.mp4`,
+  heroPoster: `${OLD}/cover.jpg`,
   heroKicker: 'FRESH CUTS · FRESH VIBES',
   stats: [{ value: 1500, suffix: '+', label: 'Facebook & Instagram followers' }, { value: 7, suffix: ' days', label: 'Open every week' }, { value: 100, suffix: '%', label: 'Satisfaction focus' }],
   whyChoose: [
@@ -95,10 +95,10 @@ const content = { ...VERIFIED_BUSINESS_CONTENT,
     { id: 'pkg_platinum', name: 'Platinum Luxury', badge: 'Elite', price: 9500, items: ['Signature haircut & design', 'Hot towel sculpting & shave', 'Luxury charcoal facial', 'Full head keratin mask', 'Aromatherapy scalp massage', 'Anti-frizz gloss therapy'] },
   ],
   videos: [
-    { id: 'v1', title: 'Haircut Masterclass', url: `${OLD}/Video/1.mp4` },
-    { id: 'v2', title: 'Beard Sculpting', url: `${OLD}/Video/2.mp4` },
-    { id: 'v3', title: 'Style & Color', url: `${OLD}/Video/3.mp4` },
-    { id: 'v4', title: 'Premium Spa', url: `${OLD}/Video/4.mp4` },
+    { id: 'v1', title: 'Haircut Masterclass', url: `${OLD}/video/session-1.mp4` },
+    { id: 'v2', title: 'Beard Sculpting', url: `${OLD}/video/session-2.mp4` },
+    { id: 'v3', title: 'Style & Color', url: `${OLD}/video/session-3.mp4` },
+    { id: 'v4', title: 'Premium Spa', url: `${OLD}/video/session-4.mp4` },
   ],
   gallery: galleryTitles.map((title, i) => ({ id: `gal_${i + 1}`, title, category: galleryCats[i], imageUrl: `${OLD}/gallery/${i + 1}.jpg`, isConceptual: false, caption: title })), openingHoursNote: 'Mon – Sun · 9:00 AM – 8:00 PM', heroHeadline: { en: 'Hair & Beard Studio', si: 'කොණ්ඩා සහ රැවුල් ස්ටුඩියෝව' }, social: {} };
 ins('website_content', { tenant_id: T, key: 'public', value_json: JSON.stringify(content), updated_at: NOW, updated_by: null });
