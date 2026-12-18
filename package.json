@@ -19,6 +19,7 @@
     "db:migrate:remote": "wrangler d1 migrations apply five-seasons-erp --remote --config worker/wrangler.toml",
     "deploy:staging": "npm run build && wrangler deploy --env staging --config worker/wrangler.toml",
     "deploy": "npm run build && wrangler deploy --config worker/wrangler.toml",
+    "cf:deploy": "wrangler d1 migrations apply five-seasons-erp --remote --config worker/wrangler.toml && wrangler deploy --config worker/wrangler.toml",
     "gen:bootstrap": "vite-node scripts/gen-bootstrap.ts"
   },
   "dependencies": {

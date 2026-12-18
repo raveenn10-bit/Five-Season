@@ -49,3 +49,8 @@ Workers, D1, R2 and Cron run within Cloudflare’s free/low tiers for a single s
 
 ## 9. Monitoring
 Workers observability is enabled (`[observability]`). ERP → Settings shows integration status; `/api/v1/admin/system/health` reports cron job runs and outbox status.
+
+## 10. Cloudflare Workers Builds (auto-deploy from GitHub)
+Build command: `npm run build` · Deploy command: `npm run cf:deploy` · Root: `/`.
+`cf:deploy` applies new D1 migrations (never resets data) and then deploys the Worker + website.
+Live URL: https://five-seasons.fiveseasons.workers.dev (website `/`, ERP `/admin`, staff `/staff`).

@@ -22,12 +22,12 @@ enabled = true
 [vars]
 ENVIRONMENT = "production"
 DEFAULT_TENANT_ID = "tnt_fiveseasons"
-PUBLIC_SITE_URL = "https://five-seasons.workers.dev"
+PUBLIC_SITE_URL = "https://five-seasons.fiveseasons.workers.dev"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "five-seasons-erp"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "233aab6e-ce98-4a9a-949b-90a5260e82dd"
 migrations_dir = "migrations"
 
 # Optional: R2 media (logo, gallery uploads, expense receipts). Create the bucket, then uncomment.
