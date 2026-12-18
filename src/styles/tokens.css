@@ -1,0 +1,17 @@
+:root {
+  --fs-obsidian: #ffffff;
+  --fs-obsidian-soft: #faf7f2;
+  --fs-obsidian-elevated: #f3eee6;
+  --fs-champagne: #946b12;
+  --fs-champagne-light: #b8861b;
+  --fs-ivory: #17151f;
+  --fs-ivory-muted: #4b4658;
+  --fs-botanical: #33483d;
+  --fs-taupe: #6b6478;
+  --fs-hairline: rgba(184, 134, 27, 0.22);
+  --fs-hairline-ivory: rgba(23, 21, 31, 0.1);
+  --fs-iris: #6c5ce7;
+  --fs-rose: #e8578a;
+  --fs-lagoon: #0ea5a4;
+  --fs-sunset: #f59e0b;
+}

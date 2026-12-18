@@ -1,0 +1,21 @@
+{
+  "name": "FIVE SEASONS — Salon FiveSeason by Sachindra Sathsara",
+  "short_name": "Five Seasons",
+  "description": "Beyond Beauty. Beyond Seasons. Luxury Hair, Grooming & Style online booking in Galle, Sri Lanka.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111310",
+  "theme_color": "#111310",
+  "icons": [
+    {
+      "src": "/images/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

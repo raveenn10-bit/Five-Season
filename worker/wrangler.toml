@@ -1,0 +1,64 @@
+# FIVE SEASONS — Cloudflare Workers configuration
+# Deploy:   npm run deploy            (production)   |   npm run deploy:staging
+# Database: npm run db:migrate:remote (applies worker/migrations in order; never resets data)
+name = "five-seasons"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[assets]
+directory = "../dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/media/*"]
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[observability]
+enabled = true
+
+[vars]
+ENVIRONMENT = "production"
+DEFAULT_TENANT_ID = "tnt_fiveseasons"
+PUBLIC_SITE_URL = "https://five-seasons.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "five-seasons-erp"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Optional: R2 media (logo, gallery uploads, expense receipts). Create the bucket, then uncomment.
+# [[r2_buckets]]
+# binding = "MEDIA_BUCKET"
+# bucket_name = "five-seasons-media"
+
+[env.staging]
+name = "five-seasons-staging"
+workers_dev = true
+[env.staging.vars]
+ENVIRONMENT = "staging"
+DEFAULT_TENANT_ID = "tnt_fiveseasons"
+PUBLIC_SITE_URL = "https://five-seasons-staging.workers.dev"
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "five-seasons-erp-staging"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+[env.staging.triggers]
+crons = ["*/5 * * * *"]
+
+[env.dev]
+name = "five-seasons-dev"
+[env.dev.vars]
+ENVIRONMENT = "development"
+DEFAULT_TENANT_ID = "tnt_fiveseasons"
+PUBLIC_SITE_URL = "http://localhost:8787"
+SETUP_TOKEN = "dev-setup-token"
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "five-seasons-erp-dev"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations"

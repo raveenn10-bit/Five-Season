@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://fiveseasons.lk/</loc><priority>1.0</priority></url>
+  <url><loc>https://fiveseasons.lk/about</loc><priority>0.8</priority></url>
+  <url><loc>https://fiveseasons.lk/services</loc><priority>0.9</priority></url>
+  <url><loc>https://fiveseasons.lk/team</loc><priority>0.8</priority></url>
+  <url><loc>https://fiveseasons.lk/book</loc><priority>0.95</priority></url>
+  <url><loc>https://fiveseasons.lk/gallery</loc><priority>0.75</priority></url>
+  <url><loc>https://fiveseasons.lk/offers</loc><priority>0.75</priority></url>
+  <url><loc>https://fiveseasons.lk/loyalty</loc><priority>0.75</priority></url>
+  <url><loc>https://fiveseasons.lk/contact</loc><priority>0.8</priority></url>
+  <url><loc>https://fiveseasons.lk/faq</loc><priority>0.7</priority></url>
+  <url><loc>https://fiveseasons.lk/privacy-policy</loc><priority>0.4</priority></url>
+  <url><loc>https://fiveseasons.lk/booking-policy</loc><priority>0.5</priority></url>
+</urlset>
