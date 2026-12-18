@@ -33,9 +33,9 @@ accountRoutes.post('/auth/setup', async (c) => {
 
 accountRoutes.post('/auth/login', async (c) => {
   await rateLimit(c, 'login', 10, 15 * 60_000);
-  const b = await body(c, z.object({ email: z.string().email(), password: z.string().min(1).max(200) }));
+  const b = await body(c, z.object({ email: z.string().trim().min(2).max(200), password: z.string().min(1).max(200) }));
   const t = c.get('tenantId');
-  const u = await c.env.DB.prepare('SELECT id, password_hash, active, failed_logins, locked_until FROM users WHERE tenant_id = ? AND email = ?').bind(t, b.email.toLowerCase()).first<{ id: string; password_hash: string; active: number; failed_logins: number; locked_until: number | null }>();
+  const u = await c.env.DB.prepare('SELECT id, password_hash, active, failed_logins, locked_until FROM users WHERE tenant_id = ? AND (email = ?1 OR username = ?1)'.replace('?1', '?2').replace('?1', '?2')).bind(t, b.email.toLowerCase()).first<{ id: string; password_hash: string; active: number; failed_logins: number; locked_until: number | null }>();
   if (u?.locked_until && u.locked_until > nowMs()) throw new HttpError(429, 'Account temporarily locked after failed attempts. Try again in 15 minutes.', 'locked');
   const ok = u ? await verifyPassword(b.password, u.password_hash) : await verifyPassword(b.password, 'pbkdf2$100000$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
   if (!u || !ok || !u.active) {
@@ -43,7 +43,7 @@ accountRoutes.post('/auth/login', async (c) => {
       const fails = u.failed_logins + 1;
       await c.env.DB.prepare('UPDATE users SET failed_logins = ?, locked_until = ? WHERE id = ?').bind(fails >= 5 ? 0 : fails, fails >= 5 ? nowMs() + 15 * 60_000 : null, u.id).run();
     }
-    throw new HttpError(401, 'Incorrect email or password', 'invalid_credentials');
+    throw new HttpError(401, 'Incorrect username or password', 'invalid_credentials');
   }
   await c.env.DB.prepare('UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = ?').bind(u.id).run();
   const { csrf } = await startSession(c, 'user', u.id, t);

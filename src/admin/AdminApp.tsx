@@ -110,8 +110,8 @@ export const LoginScreen: React.FC<{ onDone: () => void }> = ({ onDone }) => {
           <h1 className="mt-3 font-editorial text-3xl font-semibold"><span className="fs-gold-text">Five Seasons</span> ERP</h1>
           <p className="mt-1 text-xs fs-muted">Staff sign in · කාර්ය මණ්ඩල පිවිසුම</p>
         </div>
-        <Field label="Email">
-          <Input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field label="Username or email">
+          <Input type="text" autoCapitalize="none" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         <Field label="Password">
           <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
