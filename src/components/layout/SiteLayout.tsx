@@ -41,7 +41,7 @@ export const SiteLayout: React.FC = () => {
   const contact = VERIFIED_BUSINESS_CONTENT.verifiedContact;
 
   return (
-    <div className="min-h-screen bg-obsidian text-ivory flex flex-col">
+    <div className="fs-site min-h-screen bg-obsidian text-ivory flex flex-col">
       <SiteFx />
       <a
         href="#main-content"
@@ -61,7 +61,7 @@ export const SiteLayout: React.FC = () => {
           'fixed left-0 right-0 z-40 transition-all duration-500',
           IS_DEV_ADAPTER ? 'top-[28px]' : 'top-0',
           scrolled || !isHome
-            ? 'bg-white/85 backdrop-blur-xl border-b border-black/5 shadow-[0_8px_30px_-20px_rgba(23,21,31,0.3)] py-3'
+            ? 'bg-[#111]/90 backdrop-blur-xl border-b border-champagne/15 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)] py-3'
             : 'bg-transparent py-5'
         )}
       >

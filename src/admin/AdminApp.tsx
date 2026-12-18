@@ -301,7 +301,7 @@ const Shell: React.FC<{ me: Me; onLogout: () => void }> = ({ me, onLogout }) => 
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col lg:max-h-[calc(100vh-2.5rem)]">
-        <header className="fs-no-print sticky top-0 z-30 flex h-20 items-center gap-3 bg-[#efe4dc]/70 px-4 backdrop-blur-xl sm:px-8">
+        <header className="fs-no-print sticky top-0 z-30 flex h-16 items-center gap-2 sm:h-20 sm:gap-3 bg-[#efe4dc]/70 px-4 backdrop-blur-xl sm:px-8">
           <button className="rounded-lg p-2 hover:bg-[var(--hover)] lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu">
             <Menu className="h-5 w-5" />
           </button>
@@ -345,7 +345,7 @@ const Shell: React.FC<{ me: Me; onLogout: () => void }> = ({ me, onLogout }) => 
           </motion.div>
         </main>
 
-        <nav aria-label="Quick navigation" className="fs-no-print fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 rounded-[28px] border border-white/70 bg-white/85 shadow-2xl backdrop-blur-xl lg:hidden">
+        <nav aria-label="Quick navigation" className="fs-no-print fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 grid grid-cols-5 rounded-[28px] border border-white/70 bg-white/85 shadow-2xl backdrop-blur-xl lg:hidden">
           {bottom.map((i) => (
             <NavLink key={i.to} to={`/admin/${i.to}`} className={({ isActive }) => cn('flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold', isActive ? 'text-[var(--gold)]' : 'fs-muted')}>
               <i.icon className="h-5 w-5" />

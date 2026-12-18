@@ -8,12 +8,12 @@ import { STATUS_META, AdminApiError } from './lib';
 export const Card: React.FC<Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> & { title?: React.ReactNode; action?: React.ReactNode; pad?: boolean }> = ({ title, action, pad = true, className, children, ...rest }) => (
   <section className={cn('fs-card rounded-2xl', className)} {...rest}>
     {(title || action) && (
-      <header className="flex items-center justify-between gap-3 px-6 pt-5 pb-1">
+      <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-1 sm:px-6 sm:pt-5">
         <h2 className="text-[15px] font-bold tracking-tight text-[var(--brown,var(--text))]">{title}</h2>
         {action}
       </header>
     )}
-    <div className={cn(pad && 'p-6')}>{children}</div>
+    <div className={cn(pad && 'p-4 sm:p-6')}>{children}</div>
   </section>
 );
 
@@ -25,7 +25,7 @@ export const Button = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttrib
       disabled={disabled || loading}
       className={cn(
         'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]',
-        size === 'sm' ? 'h-8 px-3 text-xs' : 'h-11 px-4 text-sm',
+        size === 'sm' ? 'h-9 px-3 text-xs' : 'h-11 px-4 text-sm',
         variant === 'gold' && 'fs-gold-btn text-[#14110b] shadow-[0_6px_20px_-8px_rgba(212,175,95,0.8)] hover:brightness-110',
         variant === 'green' && 'bg-emerald-600 text-white hover:bg-emerald-500',
         variant === 'outline' && 'border fs-line hover:border-[var(--gold)] hover:text-[var(--gold)]',
@@ -208,7 +208,7 @@ export interface Column<T> {
 export function Table<T>({ columns, rows, rowKey, onRowClick, empty }: { columns: Column<T>[]; rows: T[]; rowKey: (r: T) => string; onRowClick?: (r: T) => void; empty?: React.ReactNode }) {
   if (!rows.length) return <>{empty ?? <Empty title="Nothing here yet" />}</>;
   return (
-    <div className="-mx-5 overflow-x-auto">
+    <div className="-mx-4 overflow-x-auto sm:-mx-5">
       <table className="w-full min-w-[640px] text-sm">
         <thead>
           <tr className="border-b fs-line">
@@ -242,9 +242,9 @@ export function Table<T>({ columns, rows, rowKey, onRowClick, empty }: { columns
 }
 
 export const Tabs: React.FC<{ value: string; onChange: (v: string) => void; items: Array<{ value: string; label: string }> }> = ({ value, onChange, items }) => (
-  <div role="tablist" className="fs-tabs inline-flex flex-wrap gap-1 rounded-xl p-1">
+  <div role="tablist" className="fs-tabs fs-noscroll inline-flex max-w-full gap-1 overflow-x-auto rounded-xl p-1">
     {items.map((i) => (
-      <button key={i.value} role="tab" aria-selected={value === i.value} onClick={() => onChange(i.value)} className={cn('relative rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors', value === i.value ? 'text-[#14110b]' : 'fs-muted hover:text-[var(--text)]')}>
+      <button key={i.value} role="tab" aria-selected={value === i.value} onClick={() => onChange(i.value)} className={cn('relative shrink-0 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors', value === i.value ? 'text-[#14110b]' : 'fs-muted hover:text-[var(--text)]')}>
         {value === i.value && <motion.span layoutId="fs-tab-pill" className="fs-gold-btn absolute inset-0 rounded-lg" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
         <span className="relative">{i.label}</span>
       </button>
@@ -253,14 +253,14 @@ export const Tabs: React.FC<{ value: string; onChange: (v: string) => void; item
 );
 
 export const PageHeader: React.FC<{ title: string; subtitle?: string; actions?: React.ReactNode }> = ({ title, subtitle, actions }) => (
-  <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-    <div>
+  <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
+    <div className="min-w-0">
       <motion.h1 initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} className="fs-title text-2xl font-extrabold tracking-tight sm:text-3xl">
         {title}
       </motion.h1>
       {subtitle && <p className="mt-1 text-sm fs-muted">{subtitle}</p>}
     </div>
-    {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
   </div>
 );
 

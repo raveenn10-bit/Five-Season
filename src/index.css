@@ -158,7 +158,8 @@ html[data-fs-theme='light'] .fs-card, html[data-fs-theme='light'] .fs-drawer, ht
   background: var(--panel); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
   border: 1px solid rgba(255, 255, 255, 0.7); box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 18px 40px -24px rgba(90, 42, 22, 0.35);
 }
-html[data-fs-theme='light'] .fs-card { border-radius: 28px; }
+html[data-fs-theme='light'] .fs-card { border-radius: 20px; }
+@media (min-width: 640px) { html[data-fs-theme='light'] .fs-card { border-radius: 24px; } }
 html[data-fs-theme='light'] .fs-modal { border-radius: 28px; }
 html[data-fs-theme='light'] .fs-drawer { background: rgba(255, 250, 246, 0.92); }
 html[data-fs-theme='light'] .fs-gold-btn { background: linear-gradient(135deg, #f0812f 0%, #d9571a 55%, #a63f12 100%); color: #fff !important; }
@@ -172,3 +173,13 @@ html[data-fs-theme='light'] h1.font-editorial, html[data-fs-theme='light'] .fs-t
 .fs-stack::before { top: -12px; left: 8%; right: 8%; height: 40px; }
 .fs-stack::after { top: -22px; left: 12%; right: 12%; height: 40px; opacity: .6; }
 .fs-admin h1, .fs-admin h2, .fs-admin h3, .fs-admin h4, .fs-drawer h2, .fs-modal h2 { font-family: 'Manrope', 'Noto Sans Sinhala', system-ui, sans-serif; letter-spacing: -0.02em; }
+
+.fs-noscroll { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.fs-noscroll::-webkit-scrollbar { display: none; }
+
+/* Curved edges across the public website */
+.fs-site button:not(.rounded-full), .fs-site a[class*="border"]:not(.rounded-full), .fs-site a[class*="bg-champagne"]:not(.rounded-full),
+.fs-site input, .fs-site select, .fs-site textarea { border-radius: 14px; }
+.fs-site main [class*="border-champagne"]:not(button):not(a):not(.rounded-full):not([class*="border-b"]):not([class*="border-t"]),
+.fs-site main [class*="bg-obsidian-soft"], .fs-site main [class*="bg-obsidian-elevated"], .fs-site main img:not(.rounded-full) { border-radius: 22px; }
+.fs-site main [class*="aspect-"] { border-radius: 22px; overflow: hidden; }
