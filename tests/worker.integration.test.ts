@@ -95,7 +95,7 @@ beforeAll(async () => {
   const setup = await owner.post('/api/v1/auth/setup', { setupToken: 'setup-secret', email: 'owner@fiveseasons.lk', password: 'OwnerPass2026', displayName: 'Sachindra Sathsara' });
   expect(setup.status).toBe(201);
   await owner.login('owner@fiveseasons.lk', 'OwnerPass2026');
-  const s = await owner.post('/api/v1/admin/staff', { displayName: 'Nadeesha Senior', serviceIds: ['svc_classic_haircut', 'svc_dimensional_balayage', 'svc_pedicure', 'svc_hair_colour'], basicSalaryCents: 4_000_000 });
+  const s = await owner.post('/api/v1/admin/staff', { displayName: 'Nadeesha Senior', serviceIds: ['svc_classic_haircut', 'svc_keratin', 'svc_pedicure', 'svc_hair_colour'], basicSalaryCents: 4_000_000 });
   expect(s.status).toBe(201);
   staffB = s.body.id;
 }, 60_000);
@@ -122,7 +122,7 @@ describe('booking engine', () => {
   });
 
   it('3. a two-hour appointment blocks every occupied time unit', async () => {
-    const rec = await book(['svc_dimensional_balayage'], staffB, '15:00', 'Long Colour', '0773333333');
+    const rec = await book(['svc_keratin'], staffB, '15:00', 'Long Colour', '0773333333');
     const n = await db.prepare('SELECT COUNT(*) AS n FROM staff_slot_reservations WHERE appointment_id = ?').bind(await apptId(rec.reference)).first<{ n: number }>();
     expect(n!.n).toBe(8);
     for (const t of ['15:00', '16:00']) expect((await hold(['svc_classic_haircut'], staffB, t, `session-s3-${t}`)).status).toBe(409);
@@ -172,7 +172,7 @@ describe('booking engine', () => {
     const q = await pub.get(`/api/v1/public/pricing?serviceIds=svc_classic_haircut&stylistId=${staffB}`);
     expect(q.body.items[0].priceLkr).toBe(1500);
     const qa = await pub.get(`/api/v1/public/pricing?serviceIds=svc_classic_haircut&stylistId=${STAFF_A}`);
-    expect(qa.body.items[0].priceLkr).toBe(1000);
+    expect(qa.body.items[0].priceLkr).toBe(1500);
     const rec = await book(['svc_classic_haircut'], staffB, '18:00', 'Price Snap', '0778888888');
     expect(rec.totalPriceLkr).toBe(1500);
     // Editing the standard price later does not change the snapshot.
@@ -191,6 +191,7 @@ describe('POS, commission, loyalty & accounting', () => {
     customerId = c.body.id;
     // Reset the haircut price to Rs. 1,000 for the commission examples.
     await owner.req('PATCH', '/api/v1/admin/catalog/services/svc_classic_haircut', { basePriceCents: 100_000 });
+    await owner.req('PATCH', '/api/v1/admin/catalog/services/svc_hair_colour', { basePriceCents: 500_000 });
   });
 
   const line = (itemId: string, staffId = STAFF_A) => ({ itemType: 'service', itemId, quantity: 1, staff: [{ staffId }] });

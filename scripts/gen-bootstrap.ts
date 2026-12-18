@@ -27,22 +27,44 @@ const cats = [
   ['cat_coloring', 'coloring', 'Hair Colour', 'කෙස් වර්ණ ගැන්වීම', 4],
   ['cat_skincare', 'skincare', 'Skin Care', 'සම සත්කාර', 5],
   ['cat_nails', 'nails', 'Hands & Feet', 'අත් සහ පාද සත්කාර', 6],
+  ['cat_packages', 'packages', 'Packages', 'පැකේජ', 7],
 ] as const;
 for (const [id, slug, en, si, s] of cats) ins('service_categories', { id, tenant_id: T, slug, name_en: en, name_si: si, sort_order: s });
 
+const OLD = 'https://fiveseasonsalon.netlify.app/Assests';
+// Real menu & prices from the salon's existing website (fiveseasonsalon.netlify.app) — "from" prices.
 const extra = [
-  { id: 'svc_classic_haircut', slug: 'classic-haircut', category: 'haircut', en: 'Haircut', si: 'කොණ්ඩා කැපීම', short: 'Classic cut, wash-free finish.', shortSi: 'සම්භාව්‍ය කොණ්ඩා කැපීම.', price: 1000, dur: 45, img: '/images/services/haircut/textured-low-fade-craft.webp', sort: 1 },
-  { id: 'svc_hair_colour', slug: 'hair-colour', category: 'coloring', en: 'Hair Colour', si: 'කෙස් වර්ණ ගැන්වීම', short: 'Full colour with gloss finish.', shortSi: 'සම්පූර්ණ කෙස් වර්ණ ගැන්වීම.', price: 5000, dur: 90, img: '/images/services/coloring/dimensional-espresso-balayage.webp', sort: 20 },
-  { id: 'svc_pedicure', slug: 'pedicure', category: 'nails', en: 'Pedicure', si: 'පෙඩිකියුර්', short: 'Soak, shape, cuticle care and polish.', shortSi: 'පාද සත්කාරය.', price: 2000, dur: 60, img: '/images/services/nails/botanical-travertine-manicure.webp', sort: 40 },
+  { id: 'svc_classic_haircut', slug: 'classic-haircut', category: 'haircut', en: 'Classic Haircut & Styling', si: 'සම්භාව්‍ය කොණ්ඩා කැපීම සහ විලාසිතා', short: 'Precision cut, wash-free finish and styling.', shortSi: 'නිරවද්‍ය කැපීම සහ විලාසිතා.', price: 1500, dur: 45, img: `${OLD}/gallery/1.jpg`, sort: 1 },
+  { id: 'svc_hair_colour', slug: 'hair-colour', category: 'coloring', en: 'Modern Hair Colouring', si: 'නවීන කෙස් වර්ණ ගැන්වීම', short: 'Fashion and natural tones with a gloss finish.', shortSi: 'නවීන සහ ස්වභාවික වර්ණ.', price: 4500, dur: 90, img: `${OLD}/gallery/3.jpg`, sort: 20 },
+  { id: 'svc_keratin', slug: 'keratin-smooth-treatment', category: 'styling', en: 'Keratin Smooth Treatment', si: 'කෙරටින් සුමට ප්‍රතිකාරය', short: 'Frizz-free, smooth, shiny hair for weeks.', shortSi: 'සුමට, දිලිසෙන කෙස්.', price: 7500, dur: 120, img: `${OLD}/gallery/5.jpg`, sort: 25 },
+  { id: 'svc_royal_groom', slug: 'royal-groom-special', category: 'grooming', en: 'The Royal Groom Special', si: 'රාජකීය මනාලයා පැකේජය', short: 'Wedding-day haircut, beard, facial and styling bundle.', shortSi: 'විවාහ දිනය සඳහා සම්පූර්ණ පැකේජය.', price: 8000, dur: 150, img: `${OLD}/gallery/4.jpg`, sort: 30 },
+  { id: 'pkg_silver', slug: 'silver-package', category: 'packages', en: 'Silver Package', si: 'සිල්වර් පැකේජය', short: 'Haircut, beard trim, wash & blow dry, wax styling, hot towel, charcoal mask.', shortSi: 'අත්‍යවශ්‍ය සත්කාර පැකේජය.', price: 2500, dur: 75, img: `${OLD}/gallery/7.jpg`, sort: 50 },
+  { id: 'pkg_gold', slug: 'gold-premium-package', category: 'packages', en: 'Gold Premium Package', si: 'ගෝල්ඩ් ප්‍රීමියම් පැකේජය', short: 'Premium cut, beard shaping & razoring, hot towel shave, scalp massage, mint facial, keratin nourish.', shortSi: 'වඩාත් ජනප්‍රිය පැකේජය.', price: 5000, dur: 105, img: `${OLD}/gallery/2.jpg`, sort: 51 },
+  { id: 'pkg_platinum', slug: 'platinum-luxury-package', category: 'packages', en: 'Platinum Luxury Package', si: 'ප්ලැටිනම් ලක්සරි පැකේජය', short: 'Signature cut & design, hot towel sculpting, charcoal facial, keratin mask, aromatherapy massage, gloss therapy.', shortSi: 'ඉහළම සුඛෝපභෝගී පැකේජය.', price: 9500, dur: 150, img: `${OLD}/gallery/6.jpg`, sort: 52 },
+  { id: 'svc_pedicure', slug: 'pedicure', category: 'nails', en: 'Pedicure', si: 'පෙඩිකියුර්', short: 'Soak, shape, cuticle care and polish.', shortSi: 'පාද සත්කාරය.', price: 2000, dur: 60, img: '/images/services/nails/botanical-travertine-manicure.webp', sort: 60 },
 ];
+// Price/name/visibility overrides for the earlier catalog entries (aligned with the real menu).
+const OVERRIDE: Record<string, { price?: number; en?: string; active?: boolean; img?: string; featured?: boolean }> = {
+  svc_textured_low_fade: { price: 1500, img: `${OLD}/gallery/7.jpg`, featured: true },
+  svc_beard_architecture: { price: 1000, en: 'Premium Beard Sculpting', img: `${OLD}/gallery/2.jpg`, featured: true },
+  svc_botanical_facial: { price: 3500, en: 'Luxury Facial & Spa', img: `${OLD}/gallery/8.jpg`, featured: true },
+  svc_editorial_blowout: { active: false },
+  svc_dimensional_balayage: { active: false },
+  svc_spa_mani_pedi: { active: false },
+};
 const catId = (slug: string) => cats.find((c) => c[1] === slug)![0];
 for (const e of extra) {
-  ins('services', { id: e.id, tenant_id: T, category_id: catId(e.category), slug: e.slug, name_en: e.en, name_si: e.si, short_desc_en: e.short, short_desc_si: e.shortSi, desc_en: e.short, desc_si: e.shortSi, ritual_steps_json: '[]', base_duration_minutes: e.dur, buffer_minutes: 0, base_price_cents: e.price * 100, price_label: '', image_url: e.img, featured: 0, deposit_cents: 0, bookable_online: 1, active: 1, sort_order: e.sort });
+  ins('services', { id: e.id, tenant_id: T, category_id: catId(e.category), slug: e.slug, name_en: e.en, name_si: e.si, short_desc_en: e.short, short_desc_si: e.shortSi, desc_en: e.short, desc_si: e.shortSi, ritual_steps_json: '[]', base_duration_minutes: e.dur, buffer_minutes: 0, base_price_cents: e.price * 100, price_label: '', image_url: e.img, featured: e.id === 'svc_classic_haircut' || e.id === 'pkg_gold' ? 1 : 0, deposit_cents: 0, bookable_online: 1, active: 1, sort_order: e.sort });
 }
 DEMO_SERVICES.forEach((s, i) => {
-  ins('services', { id: s.id, tenant_id: T, category_id: catId(s.category), slug: s.slug, name_en: s.name.en, name_si: s.name.si, short_desc_en: s.shortDescription.en, short_desc_si: s.shortDescription.si, desc_en: s.description.en, desc_si: s.description.si, ritual_steps_json: JSON.stringify(s.ritualSteps), base_duration_minutes: s.baseDurationMinutes, buffer_minutes: s.bufferMinutes, base_price_cents: (s.basePriceLkr ?? 0) * 100, price_label: '', image_url: s.imageUrl, featured: s.featured ? 1 : 0, deposit_cents: 0, bookable_online: 1, active: 1, sort_order: 5 + i * 5 });
+  const o = OVERRIDE[s.id] ?? {};
+  if (o.price) s = { ...s, basePriceLkr: o.price };
+  if (o.en) s = { ...s, name: { ...s.name, en: o.en } };
+  if (o.img) s = { ...s, imageUrl: o.img };
+  if (o.featured !== undefined) s = { ...s, featured: o.featured };
+  ins('services', { id: s.id, tenant_id: T, category_id: catId(s.category), slug: s.slug, name_en: s.name.en, name_si: s.name.si, short_desc_en: s.shortDescription.en, short_desc_si: s.shortDescription.si, desc_en: s.description.en, desc_si: s.description.si, ritual_steps_json: JSON.stringify(s.ritualSteps), base_duration_minutes: s.baseDurationMinutes, buffer_minutes: s.bufferMinutes, base_price_cents: (s.basePriceLkr ?? 0) * 100, price_label: '', image_url: s.imageUrl, featured: s.featured ? 1 : 0, deposit_cents: 0, bookable_online: 1, active: o.active === false ? 0 : 1, sort_order: 5 + i * 5 });
 });
-const allServices = [...extra.map((e) => ({ id: e.id, price: e.price * 100, dur: e.dur })), ...DEMO_SERVICES.map((s) => ({ id: s.id, price: (s.basePriceLkr ?? 0) * 100, dur: s.baseDurationMinutes }))];
+const allServices = [...extra.map((e) => ({ id: e.id, price: e.price * 100, dur: e.dur })), ...DEMO_SERVICES.map((s) => ({ id: s.id, price: (OVERRIDE[s.id]?.price ?? s.basePriceLkr ?? 0) * 100, dur: s.baseDurationMinutes }))];
 for (const s of allServices) ins('staff_service_prices', { id: `prc_init_${s.id}`, tenant_id: T, kind: 'standard', service_id: s.id, staff_id: null, price_cents: s.price, duration_minutes: s.dur, effective_from: NOW, effective_to: null, label: 'Initial catalog price', created_by: null, created_at: NOW });
 
 const founder = DEMO_STYLISTS.find((s) => s.isVerifiedFounder)!;
@@ -55,7 +77,30 @@ ins('commission_rules', { id: 'crl_haircut_50', tenant_id: T, item_type: 'servic
 ins('commission_rules', { id: 'crl_pedicure_30', tenant_id: T, item_type: 'service', item_id: null, staff_id: null, category_id: 'cat_nails', calc_type: 'percent', value_bps: 3000, fixed_cents: null, effective_from: NOW, effective_to: null, label: 'Pedicure 30%', created_by: null, created_at: NOW });
 ins('commission_rules', { id: 'crl_colour_20', tenant_id: T, item_type: 'service', item_id: null, staff_id: null, category_id: 'cat_coloring', calc_type: 'percent', value_bps: 2000, fixed_cents: null, effective_from: NOW, effective_to: null, label: 'Hair Colour 20%', created_by: null, created_at: NOW });
 
-const content = { ...VERIFIED_BUSINESS_CONTENT, openingHoursNote: 'Open daily · 9:00 AM – 8:00 PM (confirm by phone on holidays)', heroHeadline: { en: 'Hair & Beard Studio', si: 'කොණ්ඩා සහ රැවුල් ස්ටුඩියෝව' }, social: {} };
+const galleryTitles = ['Style Cut', 'Beard Sculpt', 'Color Treatment', 'Groom Style', 'Luxury Treatment', 'Hair Masterpiece', 'Sharp Fade', 'Spa Facial', 'Master Class'];
+const galleryCats = ['haircut', 'styling', 'coloring', 'styling', 'skincare', 'haircut', 'haircut', 'skincare', 'haircut'];
+const content = { ...VERIFIED_BUSINESS_CONTENT,
+  heroVideo: `${OLD}/fiveseason.mp4`,
+  heroPoster: `${OLD}/coverpage.jpg`,
+  heroKicker: 'FRESH CUTS · FRESH VIBES',
+  stats: [{ value: 1500, suffix: '+', label: 'Facebook & Instagram followers' }, { value: 7, suffix: ' days', label: 'Open every week' }, { value: 100, suffix: '%', label: 'Satisfaction focus' }],
+  whyChoose: [
+    { title: 'Highly certified stylists', text: 'Trained experts in modern fades, beards and colour.' },
+    { title: 'Luxury & comfort', text: 'Air-conditioned studio with complimentary coffee.' },
+    { title: 'Premium quality products', text: 'Professional products for every hair and skin type.' },
+  ],
+  packages: [
+    { id: 'pkg_silver', name: 'Silver', badge: 'Essential', price: 2500, items: ['Standard haircut', 'Classic beard trim', 'Wash & blow dry', 'Styling wax', 'Hot towel therapy', 'Charcoal face mask'] },
+    { id: 'pkg_gold', name: 'Gold Premium', badge: 'Most popular', price: 5000, items: ['Premium haircut & style', 'Beard shaping & razoring', 'Hot towel shave', 'Scalp massage', 'Mint facial', 'Keratin nourish treatment'] },
+    { id: 'pkg_platinum', name: 'Platinum Luxury', badge: 'Elite', price: 9500, items: ['Signature haircut & design', 'Hot towel sculpting & shave', 'Luxury charcoal facial', 'Full head keratin mask', 'Aromatherapy scalp massage', 'Anti-frizz gloss therapy'] },
+  ],
+  videos: [
+    { id: 'v1', title: 'Haircut Masterclass', url: `${OLD}/Video/1.mp4` },
+    { id: 'v2', title: 'Beard Sculpting', url: `${OLD}/Video/2.mp4` },
+    { id: 'v3', title: 'Style & Color', url: `${OLD}/Video/3.mp4` },
+    { id: 'v4', title: 'Premium Spa', url: `${OLD}/Video/4.mp4` },
+  ],
+  gallery: galleryTitles.map((title, i) => ({ id: `gal_${i + 1}`, title, category: galleryCats[i], imageUrl: `${OLD}/gallery/${i + 1}.jpg`, isConceptual: false, caption: title })), openingHoursNote: 'Mon – Sun · 9:00 AM – 8:00 PM', heroHeadline: { en: 'Hair & Beard Studio', si: 'කොණ්ඩා සහ රැවුල් ස්ටුඩියෝව' }, social: {} };
 ins('website_content', { tenant_id: T, key: 'public', value_json: JSON.stringify(content), updated_at: NOW, updated_by: null });
 
 writeFileSync('worker/migrations/0002_bootstrap.sql', out.join('\n') + '\n');

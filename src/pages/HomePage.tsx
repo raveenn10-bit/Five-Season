@@ -15,6 +15,13 @@ gsap.registerPlugin(ScrollTrigger);
 const PALETTE = ['#6C5CE7', '#E8578A', '#0EA5A4', '#F59E0B', '#B8861B', '#3B82F6'];
 const CATEGORY_COLOR: Record<string, string> = { haircut: '#6C5CE7', grooming: '#0EA5A4', styling: '#E8578A', coloring: '#F59E0B', skincare: '#10B981', nails: '#3B82F6' };
 const todayColombo = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(Date.now());
+const fallbackImg = (e: React.SyntheticEvent<HTMLImageElement>) => {
+  const img = e.currentTarget;
+  if (!img.dataset.fallback) {
+    img.dataset.fallback = '1';
+    img.src = '/images/services/haircut/textured-low-fade-craft.webp';
+  }
+};
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const wordVariants: Variants = {
@@ -165,6 +172,8 @@ export const HomePage: React.FC = () => {
   const lineScale = useSpring(stepsProgress, { stiffness: 80, damping: 20 });
 
   const contact = content?.verifiedContact;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS content is owner-editable JSON
+  const extra = (content ?? {}) as Record<string, any>;
   const headline = content?.heroHeadline ? t(content.heroHeadline) : lang === 'si' ? 'කොණ්ඩා සහ රැවුල් ස්ටුඩියෝව' : 'Hair & Beard Studio';
   const featured = useMemo(() => [...services].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 6), [services]);
   const gallery = content?.gallery ?? [];
@@ -179,7 +188,7 @@ export const HomePage: React.FC = () => {
           <div>
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-6 inline-flex items-center gap-2 rounded-full border border-black/5 bg-white/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-ivory-muted shadow-sm backdrop-blur">
               <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" /></span>
-              Kuruduwatta · Akmeemana · Galle
+              {extra.heroKicker ?? 'Kuruduwatta · Akmeemana · Galle'}
             </motion.div>
             <SplitHeadline text={headline} gradientWords={[0, 2]} className="font-editorial text-[3.4rem] leading-[0.92] tracking-tight sm:text-7xl lg:text-[6.4rem]" />
             <SplitHeadline text={lang === 'si' ? 'සෘතු වලින් ඔබ්බට.' : 'Beyond Seasons.'} className="font-editorial text-4xl italic leading-tight text-ivory-muted sm:text-5xl lg:text-6xl" />
@@ -256,7 +265,7 @@ export const HomePage: React.FC = () => {
       <section className="mx-auto grid max-w-7xl items-center gap-14 px-6 py-24 lg:grid-cols-2 lg:px-10 lg:py-32">
         <Reveal className="relative">
           <motion.div initial={{ clipPath: 'inset(100% 0% 0% 0% round 32px)' }} whileInView={{ clipPath: 'inset(0% 0% 0% 0% round 32px)' }} viewport={{ once: true }} transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden rounded-[32px] shadow-2xl">
-            <motion.img initial={{ scale: 1.25 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }} src="/images/services/haircut/textured-low-fade-craft.webp" alt="Textured low fade haircut" className="aspect-[4/5] w-full object-cover" loading="lazy" />
+            <motion.img initial={{ scale: 1.25 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }} src={(content?.gallery?.[6]?.imageUrl) ?? "/images/services/haircut/textured-low-fade-craft.webp"} alt="Sharp fade haircut at Five Seasons" onError={fallbackImg} className="aspect-[4/5] w-full object-cover" loading="lazy" />
           </motion.div>
           <div className="absolute -bottom-6 -right-4 rounded-2xl bg-white p-5 shadow-2xl sm:-right-8">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-sunset">From</p>
@@ -299,7 +308,7 @@ export const HomePage: React.FC = () => {
                   <TiltCard color={color}>
                     <Link to={`/services/${s.slug}`} className="block overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-[0_20px_50px_-30px_rgba(23,21,31,0.35)]">
                       <div className="relative aspect-[4/3] overflow-hidden">
-                        <img src={s.imageUrl} alt={t(s.name)} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                        <img src={s.imageUrl} alt={t(s.name)} loading="lazy" onError={fallbackImg} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
                         <span className="absolute left-4 top-4 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white shadow" style={{ background: color }}>{s.category}</span>
                       </div>
                       <div className="p-6" style={{ transform: 'translateZ(30px)' }}>
@@ -347,11 +356,10 @@ export const HomePage: React.FC = () => {
       <section className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="grid overflow-hidden rounded-[32px] bg-ink text-white sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { v: services.length, s: '+', l: 'Services on the menu', c: '#A29BFE' },
-            { v: 11, s: 'h', l: 'Open every day', c: '#FF8FB4' },
-            { v: 60, s: 's', l: 'To book online', c: '#5EEAD4' },
-            { v: 10, s: ' pts', l: '= Rs. 1 loyalty value', c: '#FCD34D' },
-          ].map((x, i) => (
+            ...((extra.stats ?? []) as Array<{ value: number; suffix: string; label: string }>).map((st) => ({ v: st.value, s: st.suffix, l: st.label })),
+            { v: services.length, s: '+', l: 'Services on the menu' },
+            { v: 60, s: 's', l: 'To book online' },
+          ].slice(0, 4).map((x, i) => ({ ...x, c: ['#A29BFE', '#FF8FB4', '#5EEAD4', '#FCD34D'][i] })).map((x, i) => (
             <div key={x.l} className="relative border-white/10 p-8 sm:border-r last:border-r-0">
               <div className="absolute inset-x-8 top-0 h-1 rounded-b-full" style={{ background: x.c }} />
               <p className="font-editorial text-6xl" style={{ color: x.c }}><CountTo to={x.v} suffix={x.s} /></p>
@@ -392,7 +400,7 @@ export const HomePage: React.FC = () => {
           <div ref={trackRef} className="flex gap-6 overflow-x-auto px-6 pb-4 md:overflow-visible lg:px-10 no-scrollbar">
             {gallery.map((g, i) => (
               <figure key={g.id} className="group relative h-[58vh] min-h-[340px] w-[78vw] shrink-0 overflow-hidden rounded-[28px] shadow-xl sm:w-[46vw] lg:w-[32vw]">
-                <img src={g.imageUrl} alt={g.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-110" />
+                <img src={g.imageUrl} alt={g.title} loading="lazy" onError={fallbackImg} className="h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-110" />
                 <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-6 text-white">
                   <span className="mb-2 inline-block h-1 w-10 rounded-full" style={{ background: PALETTE[i % PALETTE.length] }} />
                   <p className="font-editorial text-2xl">{g.title}</p>
@@ -402,6 +410,75 @@ export const HomePage: React.FC = () => {
             <Link to="/gallery" className="grid h-[58vh] min-h-[340px] w-[60vw] shrink-0 place-items-center rounded-[28px] border-2 border-dashed border-iris/30 text-center sm:w-[30vw] lg:w-[22vw]">
               <span className="font-editorial text-3xl text-iris">See the full gallery <ArrowRight className="mx-auto mt-3 h-6 w-6" /></span>
             </Link>
+          </div>
+        </section>
+      )}
+
+      {/* ── WHY US ────────────────────────────────────────── */}
+      {extra.whyChoose && (
+        <section className="mx-auto max-w-7xl px-6 pt-24 lg:px-10">
+          <div className="grid gap-6 md:grid-cols-3">
+            {(extra.whyChoose as Array<{ title: string; text: string }>).map((w, i) => (
+              <Reveal key={w.title} delay={i * 0.12}>
+                <motion.div whileHover={{ y: -8 }} className="relative h-full overflow-hidden rounded-[28px] border border-black/5 bg-white p-8 shadow-[0_20px_50px_-30px_rgba(23,21,31,0.35)]">
+                  <span className="absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-15" style={{ background: PALETTE[i] }} />
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl text-white" style={{ background: PALETTE[i] }}>{[<ShieldCheck key="a" className="h-6 w-6" />, <Crown key="b" className="h-6 w-6" />, <Sparkles key="c" className="h-6 w-6" />][i % 3]}</span>
+                  <h3 className="mt-5 font-editorial text-2xl">{w.title}</h3>
+                  <p className="mt-2 text-sm text-ivory-muted">{w.text}</p>
+                </motion.div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ── PACKAGES ──────────────────────────────────────── */}
+      {extra.packages && (
+        <section className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
+          <Reveal><p className="text-center text-xs font-bold uppercase tracking-[0.3em] text-sunset">Pricing packages</p></Reveal>
+          <Reveal delay={0.1}><h2 className="mt-3 text-center font-editorial text-5xl sm:text-6xl">Pick your package</h2></Reveal>
+          <div className="mt-14 grid items-stretch gap-6 lg:grid-cols-3">
+            {(extra.packages as Array<{ id: string; name: string; badge: string; price: number; items: string[] }>).map((p, i) => {
+              const hot = i === 1;
+              return (
+                <Reveal key={p.id} delay={i * 0.12}>
+                  <motion.div whileHover={{ y: -10, rotate: hot ? 0 : i === 0 ? -1 : 1 }} className={`relative flex h-full flex-col overflow-hidden rounded-[32px] p-8 ${hot ? 'bg-gradient-to-br from-iris via-[#a855f7] to-rose-fs text-white shadow-[0_40px_80px_-30px_rgba(108,92,231,0.8)] lg:-mt-6' : 'border border-black/5 bg-white shadow-[0_20px_50px_-30px_rgba(23,21,31,0.35)]'}`}>
+                    {hot && <motion.span className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-sunset/40 blur-2xl" animate={reduced() ? undefined : { scale: [1, 1.25, 1] }} transition={{ duration: 6, repeat: Infinity }} />}
+                    <span className={`relative w-fit rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] ${hot ? 'bg-white/20' : 'bg-black/5'}`} style={hot ? undefined : { color: PALETTE[i + 2] }}>{p.badge}</span>
+                    <h3 className="relative mt-5 font-editorial text-3xl">{p.name}</h3>
+                    <p className="relative mt-3 text-4xl font-extrabold">Rs. {p.price.toLocaleString()}</p>
+                    <ul className="relative mt-6 flex-1 space-y-2.5 text-sm">
+                      {p.items.map((it) => <li key={it} className="flex items-start gap-2.5"><span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${hot ? 'bg-white' : ''}`} style={hot ? undefined : { background: PALETTE[i + 2] }} />{it}</li>)}
+                    </ul>
+                    <Link to={`/book?service=${p.id}`} className={`relative mt-8 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs font-bold uppercase tracking-[0.2em] transition hover:-translate-y-0.5 ${hot ? 'bg-white text-iris' : 'fs-rainbow-btn text-white'}`}>Choose {p.name.split(' ')[0]} <ArrowRight className="h-4 w-4" /></Link>
+                  </motion.div>
+                </Reveal>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ── STUDIO SESSIONS (videos) ───────────────────────── */}
+      {extra.videos && (
+        <section className="bg-ink py-24 text-white lg:py-28">
+          <div className="mx-auto max-w-7xl px-6 lg:px-10">
+            <Reveal><p className="text-xs font-bold uppercase tracking-[0.3em] text-[#5EEAD4]">Studio sessions</p></Reveal>
+            <Reveal delay={0.1}><h2 className="mt-3 font-editorial text-5xl sm:text-6xl">Watch the craft</h2></Reveal>
+            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {(extra.videos as Array<{ id: string; title: string; url: string }>).map((v, i) => (
+                <Reveal key={v.id} delay={i * 0.1}>
+                  <motion.figure whileHover={{ scale: 1.03 }} className="group relative aspect-[9/14] overflow-hidden rounded-[26px] bg-white/5">
+                    <video src={v.url} muted loop playsInline preload="metadata" className="h-full w-full object-cover" onMouseEnter={(e) => void e.currentTarget.play().catch(() => undefined)} onMouseLeave={(e) => e.currentTarget.pause()} onTouchStart={(e) => void e.currentTarget.play().catch(() => undefined)} aria-label={v.title} />
+                    <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-5">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.25em]" style={{ color: ['#A29BFE', '#FF8FB4', '#5EEAD4', '#FCD34D'][i % 4] }}>Session 0{i + 1}</p>
+                      <p className="font-editorial text-xl">{v.title}</p>
+                    </figcaption>
+                  </motion.figure>
+                </Reveal>
+              ))}
+            </div>
+            <p className="mt-6 text-xs text-white/50">Hover or tap a session to play the preview.</p>
           </div>
         </section>
       )}
